@@ -196,7 +196,7 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
   y `products.module.ts`; `GET /products` y `GET /products/:id` (`ParseIntPipe`; 404 "El producto
   no existe"). Pruebas: paginación, 404, formato de fechas y que no se devuelve la entidad.
   Commit: `feat(products): listar paginado y consultar el detalle (HU-02, HU-04)`
-- [ ] T017 [US3] Crear y editar: `apps/api/src/products/dto/product-input.dto.ts` (`upcCode`
+- [X] T017 [US3] Crear y editar: `apps/api/src/products/dto/product-input.dto.ts` (`upcCode`
   obligatorio de exactamente 12 dígitos; `upcDescription` opcional hasta 255 caracteres con trim;
   `categoryCode` y `subCategoryCode` obligatorios) y reglas en `products.service.ts`: categoría o
   subcategoría inexistente o de otra categoría → 400; UPC duplicado → 409 "El código UPC ya

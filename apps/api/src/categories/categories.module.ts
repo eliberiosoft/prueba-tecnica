@@ -10,6 +10,6 @@ import { SubCategory } from './subcategory.entity';
   imports: [TypeOrmModule.forFeature([Category, SubCategory])],
   controllers: [CategoriesController],
   providers: [CategoriesRepository, CategoriesService],
-  exports: [CategoriesRepository],
+  exports: [CategoriesService],
 })
 export class CategoriesModule {}

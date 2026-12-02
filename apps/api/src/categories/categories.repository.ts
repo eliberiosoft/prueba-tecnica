@@ -19,6 +19,10 @@ export class CategoriesRepository {
     return this.categories.existsBy({ code });
   }
 
+  findSubCategory(code: string): Promise<SubCategory | null> {
+    return this.subCategories.findOneBy({ code });
+  }
+
   findSubCategoriesOf(categoryCode: string): Promise<SubCategory[]> {
     return this.subCategories.find({ where: { categoryCode }, order: { code: 'ASC' } });
   }

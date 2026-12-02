@@ -1,4 +1,4 @@
-const UPC_PATTERN = /^\d{12}$/;
+export const UPC_PATTERN = /^\d{12}$/;
 const CHECK_DIGIT_MODULUS = 10;
 const ODD_POSITION_WEIGHT = 3;
 

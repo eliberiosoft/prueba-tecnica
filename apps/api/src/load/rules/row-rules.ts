@@ -3,7 +3,7 @@ import { CSV_COLUMNS } from './columns';
 import { normalizeFields } from './normalize';
 import { Reasons } from './reasons';
 import type { CandidateProduct, RowEvaluation } from './row-evaluation';
-import { hasUpcFormat, hasValidCheckDigit } from './upc';
+import { hasUpcFormat, hasValidCheckDigit } from '../../common/upc/upc';
 
 const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/;
 const SUBCATEGORY_SEPARATOR = '-';
