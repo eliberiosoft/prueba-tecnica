@@ -227,6 +227,20 @@ describe('API (e2e)', () => {
 
     const list = (query: Record<string, string>): request.Test =>
       asManager(request(server()).get('/products').query(query));
+
+    it('responde 400 y no 500 a una página enorme', async () => {
+      const response = await list({ page: '99999999999999999999' });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({
+        errors: [
+          {
+            field: 'page',
+            message: expect.stringMatching(/page no puede ser mayor que/) as string,
+          },
+        ],
+      });
+    });
     const upcsOf = (response: request.Response): string[] =>
       (response.body as ProductPageDto).items.map((item) => item.upcCode);
 

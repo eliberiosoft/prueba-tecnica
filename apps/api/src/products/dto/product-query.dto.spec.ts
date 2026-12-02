@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { ProductQueryDto, SEARCH_MAX_LENGTH } from './product-query.dto';
+import { MAX_PAGE, ProductQueryDto, SEARCH_MAX_LENGTH } from './product-query.dto';
 
 function parse(query: Record<string, string | string[]>): {
   dto: ProductQueryDto;
@@ -16,6 +16,13 @@ describe('ProductQueryDto', () => {
     expect(parse({}).dto).toMatchObject({ page: 1, pageSize: 20 });
   });
 
+  it('acepta la página máxima, cuyo desplazamiento sigue siendo un entero seguro', () => {
+    const { dto, errors } = parse({ page: String(MAX_PAGE), pageSize: '100' });
+
+    expect(errors).toEqual([]);
+    expect(Number.isSafeInteger((dto.page - 1) * dto.pageSize)).toBe(true);
+  });
+
   it('convierte los valores de la query a números', () => {
     expect(parse({ page: '3', pageSize: '50' }).dto).toMatchObject({ page: 3, pageSize: 50 });
   });
@@ -24,6 +31,8 @@ describe('ProductQueryDto', () => {
     [{ page: '0' }, /page debe ser mayor o igual a 1/],
     [{ pageSize: '101' }, /pageSize no puede ser mayor que 100/],
     [{ page: 'dos' }, /page debe ser un número entero/],
+    [{ page: '99999999999999999999' }, /page no puede ser mayor que/],
+    [{ page: String(MAX_PAGE + 1) }, /page no puede ser mayor que/],
   ])('rechaza %p', (query, message) => {
     expect(parse(query).errors).toEqual(expect.arrayContaining([expect.stringMatching(message)]));
   });

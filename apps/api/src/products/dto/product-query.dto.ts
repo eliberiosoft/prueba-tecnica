@@ -5,6 +5,7 @@ export const DEFAULT_PAGE = 1;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 export const SEARCH_MAX_LENGTH = 100;
+export const MAX_PAGE = Math.floor(Number.MAX_SAFE_INTEGER / MAX_PAGE_SIZE);
 
 const toOptionalText = (value: unknown): unknown =>
   typeof value === 'string' ? value.trim() || undefined : value;
@@ -19,6 +20,7 @@ export class ProductQueryDto {
   @Type(() => Number)
   @IsInt({ message: 'page debe ser un número entero' })
   @Min(1, { message: 'page debe ser mayor o igual a 1' })
+  @Max(MAX_PAGE, { message: `page no puede ser mayor que ${MAX_PAGE}` })
   page: number = DEFAULT_PAGE;
 
   @IsOptional()
