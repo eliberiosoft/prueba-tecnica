@@ -13,6 +13,7 @@ export const BUTTON = {
   primary: `${BUTTON_BASE} bg-indigo-600 text-white hover:bg-indigo-500 disabled:hover:bg-indigo-600`,
   secondary: `${BUTTON_BASE} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:hover:bg-white aria-disabled:hover:bg-white`,
   danger: `${BUTTON_BASE} bg-red-600 text-white hover:bg-red-500 disabled:hover:bg-red-600`,
+  dangerSecondary: `${BUTTON_BASE} border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:hover:bg-white`,
 } as const;
 
 const ACTION_LINK_BASE = `rounded-sm text-sm font-medium underline-offset-4 hover:underline ${FOCUS_RING}`;

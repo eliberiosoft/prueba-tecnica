@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ACTION_LINK } from '@/components/ui/styles';
+import { ACTION_LINK, ALERT, BUTTON } from '@/components/ui/styles';
 import { deleteProduct } from '@/lib/bff-client';
 
 interface DeleteProductButtonProps {
@@ -51,29 +51,40 @@ export function DeleteProductButton({
   return (
     <>
       <button
-        className={compact ? ACTION_LINK.danger : 'button button-danger'}
+        className={compact ? ACTION_LINK.danger : BUTTON.dangerSecondary}
         type="button"
         onClick={openDialog}
       >
         Eliminar
       </button>
-      <dialog className="dialog" ref={dialogRef} aria-labelledby={titleId}>
-        <h2 id={titleId}>Eliminar producto</h2>
-        <p>
+      <dialog
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-gray-200 bg-white p-6 text-left whitespace-normal text-gray-900 shadow-xl backdrop:bg-gray-900/50"
+        ref={dialogRef}
+        aria-labelledby={titleId}
+      >
+        <h2 id={titleId} className="text-lg font-semibold text-gray-900">
+          Eliminar producto
+        </h2>
+        <p className="mt-2 text-sm text-gray-700">
           ¿Seguro que desea eliminar <strong>{productLabel}</strong>? Esta acción no se puede
           deshacer.
         </p>
         {error && (
-          <p className="alert alert-error" role="alert">
+          <p className={`mt-4 ${ALERT.error}`} role="alert">
             {error}
           </p>
         )}
-        <div className="actions">
-          <button className="button" type="button" onClick={closeDialog} disabled={deleting}>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <button
+            className={BUTTON.secondary}
+            type="button"
+            onClick={closeDialog}
+            disabled={deleting}
+          >
             Cancelar
           </button>
           <button
-            className="button button-danger"
+            className={BUTTON.danger}
             type="button"
             onClick={confirmDelete}
             disabled={deleting}

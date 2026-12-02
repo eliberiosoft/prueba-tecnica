@@ -1,3 +1,5 @@
+import { ALERT } from '@/components/ui/styles';
+
 const NOTICES = {
   creado: 'Producto creado correctamente.',
   actualizado: 'Producto actualizado correctamente.',
@@ -15,7 +17,7 @@ export function ActionNotice({ notice }: { notice: string | undefined }) {
     return null;
   }
   return (
-    <p className="alert alert-success" role="status">
+    <p className={`mb-4 ${ALERT.success}`} role="status">
       {NOTICES[notice]}
     </p>
   );
