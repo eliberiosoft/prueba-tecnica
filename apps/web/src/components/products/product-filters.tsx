@@ -22,6 +22,11 @@ import {
   type ProductListQuery,
 } from '@/lib/product-list-query';
 import { activeSearchDraft, createSearchDraft, type SearchDraft } from '@/lib/search-draft';
+import {
+  visibleLoadError,
+  visibleSubcategories,
+  type LoadedSubcategories,
+} from '@/lib/subcategory-filter';
 import type { Category, Subcategory } from '@/lib/types';
 
 interface ProductFiltersProps {
@@ -30,31 +35,11 @@ interface ProductFiltersProps {
   subcategories: Subcategory[];
 }
 
-interface LoadedSubcategories {
-  categoryCode: string;
-  items: Subcategory[];
-}
-
 const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_ID = 'product-search';
 const CATEGORY_ID = 'filter-category';
 const SUBCATEGORY_ID = 'filter-subcategory';
 const SUBCATEGORY_ERROR_ID = 'filter-subcategory-error';
-
-function visibleSubcategories(
-  categoryCode: string,
-  loaded: LoadedSubcategories | null,
-  serverQuery: ProductListQuery,
-  serverSubcategories: Subcategory[],
-): Subcategory[] | null {
-  if (!categoryCode) {
-    return [];
-  }
-  if (loaded?.categoryCode === categoryCode) {
-    return loaded.items;
-  }
-  return serverQuery.categoryCode === categoryCode ? serverSubcategories : null;
-}
 
 export function ProductFilters({ query, categories, subcategories }: ProductFiltersProps) {
   const router = useRouter();
@@ -72,6 +57,7 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
     subcategories,
   );
   const loadingSubcategories = subcategoryOptions === null;
+  const subcategoryError = visibleLoadError(subcategoryOptions, loadError);
   const searchDraft = activeSearchDraft(draft, optimisticQuery.search);
 
   function navigate(changes: Partial<ProductListFilters>) {
@@ -185,8 +171,8 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
           value={optimisticQuery.subCategoryCode}
           onChange={(event) => navigate({ subCategoryCode: event.target.value })}
           disabled={!optimisticQuery.categoryCode || loadingSubcategories}
-          aria-invalid={Boolean(loadError)}
-          aria-describedby={loadError ? SUBCATEGORY_ERROR_ID : undefined}
+          aria-invalid={subcategoryError ? true : undefined}
+          aria-describedby={subcategoryError ? SUBCATEGORY_ERROR_ID : undefined}
         >
           <option value="">
             {loadingSubcategories ? 'Cargando subcategorías…' : 'Todas las subcategorías'}
@@ -197,9 +183,9 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
             </option>
           ))}
         </select>
-        {loadError && (
+        {subcategoryError && (
           <p id={SUBCATEGORY_ERROR_ID} className="mt-1 text-sm text-red-700" role="alert">
-            {loadError}
+            {subcategoryError}
           </p>
         )}
       </div>
