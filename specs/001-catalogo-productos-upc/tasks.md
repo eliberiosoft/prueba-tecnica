@@ -42,7 +42,7 @@ las pruebas. Ningún commit mezcla `apps/api`, `apps/web` y `services/`.
   `NGINX_PORT=80`, `PUBLIC_ORIGIN=http://localhost`, `API_INTERNAL_URL=http://localhost:3000`,
   `CSV_PATH=../../data/productos.csv` y `NODE_ENV=development`, sin secretos reales.
   Commit: `chore(root): configurar scripts del workspace, Prettier y variables de ejemplo`
-- [ ] T002 [P] Crear `apps/api` con NestJS 12 y TypeScript ~6.0 (`strict: true`): `package.json`
+- [X] T002 [P] Crear `apps/api` con NestJS 12 y TypeScript ~6.0 (`strict: true`): `package.json`
   (scripts `build`, `start`, `start:dev`, `lint`, `test`, `test:e2e`), `nest-cli.json`,
   `tsconfig.json`, `tsconfig.build.json`, `eslint.config.mjs` (typescript-eslint con
   `no-explicit-any: error` y prettier), Jest con ts-jest; `src/main.ts` en el puerto 3000 con
