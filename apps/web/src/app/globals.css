@@ -53,6 +53,15 @@ h1 {
 
 a {
   color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+::selection {
+  background: rgb(29 78 216 / 0.18);
 }
 
 :focus-visible {
@@ -168,6 +177,7 @@ a {
   font: inherit;
   color: var(--color-primary);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
   background: none;
   border: 0;
   cursor: pointer;
@@ -255,6 +265,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
 th,
@@ -294,6 +305,7 @@ th {
 
 .detail dd {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .dialog {
