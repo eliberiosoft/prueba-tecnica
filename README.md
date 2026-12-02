@@ -7,7 +7,8 @@ Next.js y PostgreSQL. Las instrucciones originales están en `PruebaTecnica_Prod
 
 - Docker Desktop (o Docker Engine con Compose v2) encendido.
 - Node.js 22 y npm.
-- Puertos libres: 3000 (API), 3001 (web) y 5432 (PostgreSQL).
+- Puertos libres: 8088 (nginx, configurable con `NGINX_PORT` en `.env`), 3000 (API) y 5432
+  (PostgreSQL).
 
 ## Levantar todo
 
@@ -15,15 +16,16 @@ Next.js y PostgreSQL. Las instrucciones originales están en `PruebaTecnica_Prod
 ./scripts/stack.sh up
 ```
 
-El comando crea `.env` desde `.env.example` con un `JWT_SECRET` aleatorio (si no existe), levanta
-PostgreSQL y la API en Docker, aplica las migraciones, ejecuta la carga del CSV, compila y arranca la
-web con npm, e imprime la URL y el resumen de la carga.
+El comando crea `.env` desde `.env.example` con un `JWT_SECRET` aleatorio (si no existe), construye
+y levanta en Docker PostgreSQL, la API, la web y nginx, espera a que estén sanos, aplica las
+migraciones, ejecuta la carga del CSV e imprime la URL y el resumen de la carga. nginx es el único
+origen del navegador: `/` va a la web y `/api/` a la API.
 
 | URL | Qué es |
 |---|---|
-| http://localhost:3001 | Web (login) |
-| http://localhost:3000 | API |
-| http://localhost:3000/health | Estado de la API y de la base |
+| http://localhost:8088 | Web (login), servida por nginx |
+| http://localhost:8088/api/health | Estado de la API y de la base, por nginx |
+| http://localhost:3000 | API directa, para curl o Postman |
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
@@ -35,7 +37,7 @@ web con npm, e imprime la URL y el resumen de la carga.
 | `./scripts/stack.sh up` | Levanta todo; repetirlo no duplica datos |
 | `./scripts/stack.sh down` | Detiene todo y conserva los datos |
 | `./scripts/stack.sh reset` | Borra los datos y vuelve a levantar todo (conserva el `.env`) |
-| `./scripts/stack.sh logs` | Logs de la API y la base; el log de la web está en `.stack/web.log` |
+| `./scripts/stack.sh logs` | Logs de la base, la API, la web y nginx en seguimiento |
 | `./scripts/stack.sh load` | Ejecuta la carga del CSV e imprime el resumen |
 
 ## Carga inicial
@@ -154,7 +156,7 @@ y los requisitos inseguros se sustituyeron:
 | El Front descarga todo el catálogo para ver si el UPC existe | Validación no fiable | La API responde 409 |
 | UPC como campo numérico | Pierde los ceros a la izquierda (`010433218194`) | Texto de 12 dígitos con `CHECK` y `UNIQUE` |
 | El error 500 incluye el detalle técnico | Expone la estructura interna | Mensaje genérico y `requestId`; el detalle va al log |
-| La API acepta cualquier origen (CORS) | Peticiones autenticadas desde sitios ajenos | Sin CORS: el navegador solo habla con la web, y el BFF verifica `Origin` en las escrituras |
+| La API acepta cualquier origen (CORS) | Peticiones autenticadas desde sitios ajenos | Sin CORS: nginx es el único origen del navegador, y el BFF verifica `Origin` en las escrituras |
 | Carga por endpoint sin token | Cualquiera puede reescribir el catálogo | Carga solo por comando |
 | Cargar todas las filas "tal como vienen" | Rompe la unicidad y el formato del UPC | Las 120 filas se guardan crudas con estado y motivo; solo las válidas pasan al catálogo |
 
@@ -168,16 +170,18 @@ Otras decisiones:
   esas se procesan. `./scripts/stack.sh reset` vuelve al estado original.
 - **El dígito verificador UPC no se exige**: en la carga solo genera aviso, y la API lo acepta.
 - **El listado está paginado** (20 por página, máximo 100) y la edición usa solo `PUT`.
-- **Fuera del alcance de esta entrega, por tiempo:** el Dockerfile de la web y nginx como único
-  origen. El compose levanta la base y la API, y la web corre con npm en el puerto 3001. Sigue
-  habiendo un solo origen para el navegador, pero faltan las cabeceras de seguridad de nginx.
+- **nginx como único origen en `http://localhost:8088`.** El puerto 80 lo ocupa el Apache del
+  sistema en macOS, así que el valor por defecto de `NGINX_PORT` es 8088; con el 80 libre basta
+  poner `NGINX_PORT=80` y `PUBLIC_ORIGIN=http://localhost` en `.env`. nginx oculta su versión y
+  agrega `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy`. La web no publica su
+  puerto: solo se llega a ella por nginx.
 
 ## Estructura del repositorio
 
 ```text
 apps/api/        API NestJS: auth, users, categories, products, load (carga del CSV) y health
 apps/web/        Front Next.js: páginas, componentes, lib/ y rutas /bff
-services/        docker-compose.yml (PostgreSQL y API)
+services/        docker-compose.yml (PostgreSQL, API, web y nginx) y nginx/nginx.conf
 scripts/         stack.sh
 data/            productos.csv
 specs/           especificación, plan, contratos y tareas (Spec Kit)
