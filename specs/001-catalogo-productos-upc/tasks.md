@@ -253,7 +253,7 @@ quickstart.md §3, §4 y §5 en el navegador.
   categoría recarga sus subcategorías y limpia la selección), `apps/web/src/app/products/new/page.tsx`
   y `apps/web/src/app/products/[id]/edit/page.tsx` (manager → redirige a `/products`).
   Commit: `feat(web): formulario de producto con selección dependiente (HU-02, HU-E3)`
-- [ ] T024 [US3] Ejecutar `/impeccable polish apps/web` en modo Operate (app interna), máximo
+- [X] T024 [US3] Ejecutar `/impeccable polish apps/web` en modo Operate (app interna), máximo
   15 minutos y sin rediseñar; aplicar solo ajustes en `apps/web/src/`.
   Commit: `style(web): pulir la interfaz interna (HU-02)`
 
