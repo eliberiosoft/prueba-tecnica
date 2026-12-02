@@ -181,17 +181,8 @@
     background: var(--color-danger-surface);
   }
 
-  .alert-warning {
-    background: var(--color-warning-surface);
-  }
-
   .alert-success {
     background: var(--color-success-surface);
-  }
-
-  .login {
-    max-width: 24rem;
-    margin-top: 10vh;
   }
 
   .form {

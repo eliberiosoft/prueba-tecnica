@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { ALERT, BUTTON, FIELD_CONTROL, FIELD_LABEL } from '@/components/ui/styles';
 import { login } from '@/lib/bff-client';
 import { ROUTES } from '@/lib/paths';
 
@@ -26,14 +27,26 @@ export function LoginForm() {
   }
 
   return (
-    <form className="form" onSubmit={handleSubmit} noValidate>
-      <div className="field">
-        <label htmlFor="username">Usuario</label>
-        <input id="username" name="username" type="email" autoComplete="username" required />
-      </div>
-      <div className="field">
-        <label htmlFor="password">Contraseña</label>
+    <form className="grid gap-5" onSubmit={handleSubmit} noValidate>
+      <div>
+        <label htmlFor="username" className={FIELD_LABEL}>
+          Usuario
+        </label>
         <input
+          id="username"
+          name="username"
+          type="email"
+          autoComplete="username"
+          required
+          className={`mt-1 ${FIELD_CONTROL}`}
+        />
+      </div>
+      <div>
+        <label htmlFor="password" className={FIELD_LABEL}>
+          Contraseña
+        </label>
+        <input
+          className={`mt-1 ${FIELD_CONTROL}`}
           id="password"
           name="password"
           type="password"
@@ -42,11 +55,11 @@ export function LoginForm() {
         />
       </div>
       {error && (
-        <p className="alert alert-error" role="alert">
+        <p className={ALERT.error} role="alert">
           {error}
         </p>
       )}
-      <button className="button button-primary" type="submit" disabled={submitting}>
+      <button className={`w-full ${BUTTON.primary}`} type="submit" disabled={submitting}>
         {submitting ? 'Ingresando…' : 'Ingresar'}
       </button>
     </form>
