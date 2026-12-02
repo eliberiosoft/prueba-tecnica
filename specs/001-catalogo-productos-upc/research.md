@@ -39,8 +39,13 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
   es `http://localhost`, donde algunos navegadores descartan cookies `Secure`; un despliegue de
   producción usa `https` y la marca se activa sola.
 - **Rol en la UI**: los Server Components leen el rol y el usuario decodificando el payload del
-  token en el servidor (`jose.decodeJwt`), solo para mostrar u ocultar opciones. La autorización
-  real la hace la API.
+  token en el servidor, solo para mostrar u ocultar opciones. La autorización real la hace la API.
+  Corrección durante la implementación: jose 6 es solo ESM y Jest no lo carga en Node 22 (el mismo
+  problema de NestJS 12, §1), así que `apps/web/src/lib/session.ts` decodifica el payload sin
+  dependencias y valida su forma.
+- **Proxy de navegación**: además de comprobar que la cookie exista, descarta una cookie con `exp`
+  vencido, y no intercepta `/bff/**` (si redirigiera un fetch a la página de login, el cliente no
+  recibiría el 401 del BFF).
 - **Origin**: toda escritura en `/bff` exige `Origin` igual a `PUBLIC_ORIGIN`; si falta o difiere,
   403.
 - **Alternativas**: guardar el rol en una segunda cookie legible (duplica estado); NextAuth (más
@@ -160,3 +165,20 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
 
 - Si no hay tiempo para nginx y la web en contenedores, `stack.sh up` levanta solo `db`, aplica las
   migraciones y ejecuta la carga, y el README indica cómo correr API y web en local.
+
+## 12. Recorte de alcance de la entrega (2026-12-01)
+
+- **Decisión del usuario, por tiempo**: T026 (Dockerfile de la web) y la parte de nginx de T027
+  (servicios `web` y `nginx` en el compose y `services/nginx/nginx.conf`) quedan fuera de esta
+  entrega.
+- **Lo que sí se entrega**: el compose levanta `db` y `api` (con healthcheck `/health`);
+  `./scripts/stack.sh up` aplica las migraciones, ejecuta la carga y arranca la web con npm en
+  `http://localhost:3001` (`API_INTERNAL_URL=http://localhost:3000`,
+  `PUBLIC_ORIGIN=http://localhost:3001`).
+- **Efecto sobre la constitución (principio IX)**: sin nginx, el navegador usa el origen de la web
+  (`http://localhost:3001`), que sigue siendo un único origen: el navegador nunca llama a la API,
+  la API no habilita CORS y el BFF rechaza escrituras de otro origen. Lo que falta es el
+  endurecimiento que aportaba nginx (cabeceras de seguridad, `server_tokens off`, un solo puerto
+  publicado).
+- **Pendiente para completar**: T026, los servicios `web` y `nginx` de T027, y ajustar la salida de
+  `stack.sh up` a `http://localhost` cuando exista nginx.
