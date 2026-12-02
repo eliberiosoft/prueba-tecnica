@@ -144,7 +144,7 @@ revisión.
 **Independent Test**: `POST /auth/login` con admin devuelve `{ accessToken }`; credenciales
 erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
 
-- [ ] T011 [US2] Login: `apps/api/src/auth/auth.module.ts` (`JwtModule` con `algorithm: 'HS256'` y
+- [X] T011 [US2] Login: `apps/api/src/auth/auth.module.ts` (`JwtModule` con `algorithm: 'HS256'` y
   `expiresIn` de la config), `apps/api/src/auth/dto/login.dto.ts`,
   `apps/api/src/auth/dto/access-token.dto.ts`, `apps/api/src/auth/auth.service.ts` (verifica con
   argon2; si el usuario no existe verifica contra un hash fijo; mensaje único "Usuario o contraseña
