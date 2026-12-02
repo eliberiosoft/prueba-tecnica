@@ -10,3 +10,4 @@ specs/
 .claude/
 *.md
 *.pdf
+next-env.d.ts

@@ -56,7 +56,7 @@ las pruebas. Ningún commit mezcla `apps/api`, `apps/web` y `services/`.
   `env.validation.spec.ts` (secreto corto o variable ausente → error). Verificar contra
   `docker compose --env-file .env -f services/docker-compose.yml up -d db`.
   Commit: `feat(api): validar configuración al arrancar y conectar TypeORM a PostgreSQL`
-- [ ] T004 [P] Crear `apps/web` con Next.js 16 (App Router), React 19 y TypeScript ~6.0 `strict`:
+- [X] T004 [P] Crear `apps/web` con Next.js 16 (App Router), React 19 y TypeScript ~6.0 `strict`:
   `next.config.ts` con `output: 'standalone'` y `outputFileTracingRoot` en la raíz, puerto 3001
   (`next dev -p 3001`, `next start -p 3001`), `eslint.config.mjs` (eslint-config-next y prettier),
   Jest con ts-jest para `src/lib`, y `src/lib/config.ts` que valida `API_INTERNAL_URL` y
