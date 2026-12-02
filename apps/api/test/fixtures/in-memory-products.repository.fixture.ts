@@ -1,6 +1,10 @@
-import { buildProduct } from './product.fixture';
 import type { Product } from '../../src/products/product.entity';
-import type { ProductsRepository } from '../../src/products/products.repository';
+import type {
+  ProductFilters,
+  ProductSlice,
+  ProductsRepository,
+} from '../../src/products/products.repository';
+import { buildProduct } from './product.fixture';
 
 export class InMemoryProductsRepository implements Pick<
   ProductsRepository,
@@ -9,8 +13,15 @@ export class InMemoryProductsRepository implements Pick<
   readonly products = new Map<number, Product>([[1, buildProduct()]]);
   private nextId = 2;
 
-  findPage(): Promise<{ products: Product[]; total: number }> {
-    return Promise.resolve({ products: [...this.products.values()], total: this.products.size });
+  findPage(filters: ProductFilters, page: number, pageSize: number): Promise<ProductSlice> {
+    const matching = [...this.products.values()]
+      .filter((product) => matches(product, filters))
+      .sort(newestFirst);
+    const start = (page - 1) * pageSize;
+    return Promise.resolve({
+      products: matching.slice(start, start + pageSize),
+      total: matching.length,
+    });
   }
 
   findById(id: number): Promise<Product | null> {
@@ -35,4 +46,23 @@ export class InMemoryProductsRepository implements Pick<
     this.products.set(product.id, product);
     return Promise.resolve(product);
   }
+}
+
+function matches(
+  product: Product,
+  { search, categoryCode, subCategoryCode }: ProductFilters,
+): boolean {
+  const text = search?.toLowerCase();
+  return (
+    (!categoryCode || product.subCategory.categoryCode === categoryCode) &&
+    (!subCategoryCode || product.subCategoryCode === subCategoryCode) &&
+    (!text ||
+      [product.upcDescription, product.upcCode].some((value) =>
+        value?.toLowerCase().includes(text),
+      ))
+  );
+}
+
+function newestFirst(left: Product, right: Product): number {
+  return right.updatedDate.getTime() - left.updatedDate.getTime() || right.id - left.id;
 }

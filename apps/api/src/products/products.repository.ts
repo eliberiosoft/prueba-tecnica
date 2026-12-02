@@ -1,10 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, QueryFailedError, Repository } from 'typeorm';
+import { type FindOptionsWhere, ILike, Not, QueryFailedError, Repository } from 'typeorm';
+import { containsPattern } from '../database/like-pattern';
 import { UpcAlreadyExistsError } from './errors/upc-already-exists.error';
 import { Product } from './product.entity';
 
 const UNIQUE_VIOLATION = '23505';
+
+export interface ProductFilters {
+  search?: string;
+  categoryCode?: string;
+  subCategoryCode?: string;
+}
 
 export interface ProductSlice {
   products: Product[];
@@ -15,9 +22,10 @@ export interface ProductSlice {
 export class ProductsRepository {
   constructor(@InjectRepository(Product) private readonly products: Repository<Product>) {}
 
-  async findPage(page: number, pageSize: number): Promise<ProductSlice> {
+  async findPage(filters: ProductFilters, page: number, pageSize: number): Promise<ProductSlice> {
     const [products, total] = await this.products.findAndCount({
       relations: { subCategory: true },
+      where: whereMatching(filters),
       order: { updatedDate: 'DESC', id: 'DESC' },
       skip: (page - 1) * pageSize,
       take: pageSize,
@@ -47,6 +55,25 @@ export class ProductsRepository {
       throw isUniqueViolation(error) ? new UpcAlreadyExistsError() : error;
     }
   }
+}
+
+function whereMatching({
+  search,
+  categoryCode,
+  subCategoryCode,
+}: ProductFilters): FindOptionsWhere<Product> | FindOptionsWhere<Product>[] {
+  const classification: FindOptionsWhere<Product> = {
+    ...(categoryCode ? { subCategory: { categoryCode } } : {}),
+    ...(subCategoryCode ? { subCategoryCode } : {}),
+  };
+  if (!search) {
+    return classification;
+  }
+  const pattern = ILike(containsPattern(search));
+  return [
+    { ...classification, upcDescription: pattern },
+    { ...classification, upcCode: pattern },
+  ];
 }
 
 function isUniqueViolation(error: unknown): boolean {

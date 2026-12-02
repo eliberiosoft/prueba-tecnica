@@ -1,11 +1,13 @@
 import { NotFoundException } from '@nestjs/common';
 import { InMemoryProductsRepository } from '../../test/fixtures/in-memory-products.repository.fixture';
+import { buildProduct } from '../../test/fixtures/product.fixture';
 import type { JwtPayload } from '../auth/jwt-payload';
 import type { CategoriesService } from '../categories/categories.service';
 import { SubCategory } from '../categories/subcategory.entity';
 import { invalidField } from '../common/validation/field-errors';
 import { Role } from '../users/role.enum';
 import type { ProductInputDto } from './dto/product-input.dto';
+import type { ProductQueryDto } from './dto/product-query.dto';
 import { UpcAlreadyExistsError } from './errors/upc-already-exists.error';
 import type { ProductsRepository } from './products.repository';
 import { PRODUCT_NOT_FOUND_MESSAGE, ProductsService } from './products.service';
@@ -47,6 +49,62 @@ describe('ProductsService', () => {
         page: 1,
         pageSize: 20,
         total: 1,
+      });
+    });
+
+    describe('filtros', () => {
+      const page = { page: 1, pageSize: 20 };
+
+      beforeEach(() => {
+        const lacteos = Object.assign(new SubCategory(), { code: 'LAC-LEC', categoryCode: 'LAC' });
+        repository.products.set(
+          2,
+          buildProduct({
+            id: 2,
+            upcCode: '750100000002',
+            upcDescription: 'Leche Entera 1L',
+            subCategoryCode: lacteos.code,
+            subCategory: lacteos,
+          }),
+        );
+        repository.products.set(
+          3,
+          buildProduct({ id: 3, upcCode: '750100000003', upcDescription: 'Agua 50% más' }),
+        );
+      });
+
+      const upcsOf = async (query: Partial<ProductQueryDto>): Promise<string[]> =>
+        (await service.listProducts({ ...page, ...query })).items.map((item) => item.upcCode);
+
+      it('busca en la descripción sin distinguir mayúsculas', async () => {
+        await expect(upcsOf({ search: 'leche' })).resolves.toEqual(['750100000002']);
+      });
+
+      it('busca por parte del código UPC', async () => {
+        await expect(upcsOf({ search: '0693' })).resolves.toEqual(['795106933306']);
+      });
+
+      it('trata el % de la búsqueda como un carácter literal', async () => {
+        await expect(upcsOf({ search: '%' })).resolves.toEqual(['750100000003']);
+      });
+
+      it('filtra por categoría y por subcategoría', async () => {
+        await expect(upcsOf({ categoryCode: 'BEB' })).resolves.toEqual([
+          '750100000003',
+          '795106933306',
+        ]);
+        await expect(upcsOf({ subCategoryCode: 'LAC-LEC' })).resolves.toEqual(['750100000002']);
+      });
+
+      it('calcula el total con los filtros antes de paginar', async () => {
+        await expect(
+          service.listProducts({ page: 2, pageSize: 1, categoryCode: 'BEB' }),
+        ).resolves.toMatchObject({
+          items: [expect.objectContaining({ upcCode: '795106933306' })],
+          page: 2,
+          pageSize: 1,
+          total: 2,
+        });
       });
     });
 

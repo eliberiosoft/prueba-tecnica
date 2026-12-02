@@ -1,8 +1,11 @@
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { ProductQueryDto } from './product-query.dto';
+import { ProductQueryDto, SEARCH_MAX_LENGTH } from './product-query.dto';
 
-function parse(query: Record<string, string>): { dto: ProductQueryDto; errors: string[] } {
+function parse(query: Record<string, string | string[]>): {
+  dto: ProductQueryDto;
+  errors: string[];
+} {
   const dto = plainToInstance(ProductQueryDto, query);
   const errors = validateSync(dto).flatMap((error) => Object.values(error.constraints ?? {}));
   return { dto, errors };
@@ -23,5 +26,45 @@ describe('ProductQueryDto', () => {
     [{ page: 'dos' }, /page debe ser un número entero/],
   ])('rechaza %p', (query, message) => {
     expect(parse(query).errors).toEqual(expect.arrayContaining([expect.stringMatching(message)]));
+  });
+
+  describe('filtros', () => {
+    it('recorta el texto de búsqueda', () => {
+      expect(parse({ search: '  agua  ' }).dto.search).toBe('agua');
+    });
+
+    it('normaliza la categoría y la subcategoría a mayúsculas sin espacios', () => {
+      expect(parse({ categoryCode: ' beb ', subCategoryCode: 'beb-ene' }).dto).toMatchObject({
+        categoryCode: 'BEB',
+        subCategoryCode: 'BEB-ENE',
+      });
+    });
+
+    it('trata los filtros vacíos como si no se enviaran', () => {
+      const { dto, errors } = parse({ search: '   ', categoryCode: '', subCategoryCode: ' ' });
+
+      expect(errors).toEqual([]);
+      expect(dto).toMatchObject({
+        search: undefined,
+        categoryCode: undefined,
+        subCategoryCode: undefined,
+      });
+    });
+
+    it(`acepta una búsqueda de ${SEARCH_MAX_LENGTH} caracteres`, () => {
+      expect(parse({ search: 'a'.repeat(SEARCH_MAX_LENGTH) }).errors).toEqual([]);
+    });
+
+    it(`rechaza una búsqueda de más de ${SEARCH_MAX_LENGTH} caracteres`, () => {
+      expect(parse({ search: 'a'.repeat(SEARCH_MAX_LENGTH + 1) }).errors).toEqual([
+        'search no puede superar 100 caracteres',
+      ]);
+    });
+
+    it('rechaza una búsqueda repetida en la query', () => {
+      expect(parse({ search: ['agua', 'leche'] }).errors).toEqual(
+        expect.arrayContaining(['search debe ser texto']),
+      );
+    });
   });
 });

@@ -19,8 +19,18 @@ export class ProductsService {
     private readonly categories: CategoriesService,
   ) {}
 
-  async listProducts({ page, pageSize }: ProductQueryDto): Promise<ProductPageDto> {
-    const { products, total } = await this.repository.findPage(page, pageSize);
+  async listProducts({
+    page,
+    pageSize,
+    search,
+    categoryCode,
+    subCategoryCode,
+  }: ProductQueryDto): Promise<ProductPageDto> {
+    const { products, total } = await this.repository.findPage(
+      { search, categoryCode, subCategoryCode },
+      page,
+      pageSize,
+    );
     return { items: products.map(toProductResponse), page, pageSize, total };
   }
 

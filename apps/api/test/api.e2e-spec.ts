@@ -11,7 +11,7 @@ import { SubCategory } from '../src/categories/subcategory.entity';
 import { configureHttpApp } from '../src/common/http/configure-http-app';
 import { AppConfigModule } from '../src/config/config.module';
 import { Product } from '../src/products/product.entity';
-import { ProductsRepository } from '../src/products/products.repository';
+import { type ProductSlice, ProductsRepository } from '../src/products/products.repository';
 import { PasswordHasher } from '../src/users/password-hasher.service';
 import { Role } from '../src/users/role.enum';
 import { User } from '../src/users/user.entity';
@@ -29,10 +29,12 @@ const newProduct = {
 class FailingProductsRepository extends InMemoryProductsRepository {
   failListing = false;
 
-  override findPage(): Promise<{ products: Product[]; total: number }> {
+  override findPage(
+    ...args: Parameters<InMemoryProductsRepository['findPage']>
+  ): Promise<ProductSlice> {
     return this.failListing
       ? Promise.reject(new Error('relation "products" does not exist'))
-      : super.findPage();
+      : super.findPage(...args);
   }
 }
 
