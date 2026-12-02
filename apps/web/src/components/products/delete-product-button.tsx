@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ACTION_LINK } from '@/components/ui/styles';
 import { deleteProduct } from '@/lib/bff-client';
 
 interface DeleteProductButtonProps {
@@ -50,7 +51,7 @@ export function DeleteProductButton({
   return (
     <>
       <button
-        className={compact ? 'button-link button-link-danger' : 'button button-danger'}
+        className={compact ? ACTION_LINK.danger : 'button button-danger'}
         type="button"
         onClick={openDialog}
       >

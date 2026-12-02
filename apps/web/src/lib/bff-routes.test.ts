@@ -25,6 +25,12 @@ describe('buildApiUrl', () => {
     );
   });
 
+  it('reenvía la búsqueda y los filtros del listado', () => {
+    expect(
+      buildApiUrl('http://api:3000', ['products'], '?search=agua%20mineral&categoryCode=BEB'),
+    ).toBe('http://api:3000/products?search=agua%20mineral&categoryCode=BEB');
+  });
+
   it('codifica cada segmento', () => {
     expect(buildApiUrl('http://api:3000', ['categories', 'A/B'], '')).toBe(
       'http://api:3000/categories/A%2FB',
