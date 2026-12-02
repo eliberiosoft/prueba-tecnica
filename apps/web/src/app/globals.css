@@ -271,3 +271,7 @@ th {
   margin: 0 0 var(--space-3);
   font-size: 1.15rem;
 }
+
+.detail-row {
+  display: contents;
+}

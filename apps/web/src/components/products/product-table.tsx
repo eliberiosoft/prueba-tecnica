@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DeleteProductButton } from '@/components/products/delete-product-button';
 import { formatUtcDate } from '@/lib/format';
 import { editProductPath, productPath } from '@/lib/paths';
 import type { ProductResponse } from '@/lib/types';
@@ -41,7 +42,12 @@ export function ProductTable({ products, canManage }: ProductTableProps) {
               <td>
                 <div className="actions">
                   <Link href={productPath(product.id)}>Ver</Link>
-                  {canManage && <Link href={editProductPath(product.id)}>Editar</Link>}
+                  {canManage && (
+                    <>
+                      <Link href={editProductPath(product.id)}>Editar</Link>
+                      <DeleteProductButton productId={product.id} productLabel={product.upcCode} />
+                    </>
+                  )}
                 </div>
               </td>
             </tr>
