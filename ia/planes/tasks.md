@@ -48,7 +48,7 @@ las pruebas. Ningún commit mezcla `apps/api`, `apps/web` y `services/`.
   `no-explicit-any: error` y prettier), Jest con ts-jest; `src/main.ts` en el puerto 3000 con
   `ValidationPipe({ whitelist: true, transform: true })` y `src/app.module.ts`.
   Commit: `chore(api): crear proyecto NestJS con TypeScript strict, ESLint y Jest`
-- [ ] T003 Validar la configuración y conectar TypeORM: `apps/api/src/config/env.validation.ts`
+- [X] T003 Validar la configuración y conectar TypeORM: `apps/api/src/config/env.validation.ts`
   (clase con class-validator: `DATABASE_URL`, `JWT_SECRET` de al menos 32 caracteres,
   `JWT_EXPIRES_IN`, `PORT`, `CSV_PATH`; si falla, la API no arranca),
   `apps/api/src/database/data-source.ts` (PostgreSQL, `synchronize: false`, migraciones en

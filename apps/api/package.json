@@ -23,7 +23,10 @@
       "^.+\\.ts$": "ts-jest"
     },
     "testEnvironment": "node",
-    "passWithNoTests": true
+    "passWithNoTests": true,
+    "setupFiles": [
+      "reflect-metadata"
+    ]
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -42,11 +45,15 @@
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
+    "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/typeorm": "^12.0.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "typeorm": "^0.3.31"
   }
 }
