@@ -8,12 +8,14 @@ interface DeleteProductButtonProps {
   productId: number;
   productLabel: string;
   redirectTo?: string;
+  compact?: boolean;
 }
 
 export function DeleteProductButton({
   productId,
   productLabel,
   redirectTo,
+  compact = false,
 }: DeleteProductButtonProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -47,7 +49,11 @@ export function DeleteProductButton({
 
   return (
     <>
-      <button className="button button-danger" type="button" onClick={openDialog}>
+      <button
+        className={compact ? 'button-link button-link-danger' : 'button button-danger'}
+        type="button"
+        onClick={openDialog}
+      >
         Eliminar
       </button>
       <dialog className="dialog" ref={dialogRef} aria-labelledby={titleId}>

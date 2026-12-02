@@ -40,12 +40,16 @@ export function ProductTable({ products, canManage }: ProductTableProps) {
               <td>{formatUtcDate(product.dateAdded)}</td>
               <td>{formatUtcDate(product.updatedDate)}</td>
               <td>
-                <div className="actions">
+                <div className="row-actions">
                   <Link href={productPath(product.id)}>Ver</Link>
                   {canManage && (
                     <>
                       <Link href={editProductPath(product.id)}>Editar</Link>
-                      <DeleteProductButton productId={product.id} productLabel={product.upcCode} />
+                      <DeleteProductButton
+                        productId={product.id}
+                        productLabel={product.upcCode}
+                        compact
+                      />
                     </>
                   )}
                 </div>

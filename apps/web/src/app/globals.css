@@ -17,7 +17,7 @@
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-6: 1.5rem;
-  --content-width: 72rem;
+  --content-width: 80rem;
   font-family:
     system-ui,
     -apple-system,
@@ -139,6 +139,26 @@ a {
 .button-danger {
   color: var(--color-danger);
   border-color: var(--color-danger);
+}
+
+.row-actions {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.button-link {
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.button-link-danger {
+  color: var(--color-danger);
 }
 
 .alert {
