@@ -21,6 +21,7 @@ import {
   type ProductListFilters,
   type ProductListQuery,
 } from '@/lib/product-list-query';
+import { activeSearchDraft, createSearchDraft, type SearchDraft } from '@/lib/search-draft';
 import type { Category, Subcategory } from '@/lib/types';
 
 interface ProductFiltersProps {
@@ -59,7 +60,7 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [optimisticQuery, setOptimisticQuery] = useOptimistic(query);
-  const [searchDraft, setSearchDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState<SearchDraft | null>(null);
   const [loaded, setLoaded] = useState<LoadedSubcategories | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const latestCategory = useRef(query.categoryCode);
@@ -71,6 +72,7 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
     subcategories,
   );
   const loadingSubcategories = subcategoryOptions === null;
+  const searchDraft = activeSearchDraft(draft, optimisticQuery.search);
 
   function navigate(changes: Partial<ProductListFilters>) {
     const next = applyFilters(optimisticQuery, changes);
@@ -86,7 +88,10 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
     }
   }
 
-  const submitDebouncedSearch = useEffectEvent(submitSearch);
+  const submitDebouncedSearch = useEffectEvent((value: string) => {
+    submitSearch(value);
+    setDraft(null);
+  });
 
   useEffect(() => {
     if (searchDraft === null) {
@@ -99,8 +104,8 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
   function flushSearch() {
     if (searchDraft !== null) {
       submitSearch(searchDraft);
-      setSearchDraft(null);
     }
+    setDraft(null);
   }
 
   async function loadSubcategories(categoryCode: string) {
@@ -127,7 +132,7 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
   }
 
   function clearFilters() {
-    setSearchDraft(null);
+    setDraft(null);
     setLoadError(null);
     navigate(NO_FILTERS);
   }
@@ -146,7 +151,9 @@ export function ProductFilters({ query, categories, subcategories }: ProductFilt
           maxLength={SEARCH_MAX_LENGTH}
           autoComplete="off"
           value={searchDraft ?? optimisticQuery.search}
-          onChange={(event) => setSearchDraft(event.target.value)}
+          onChange={(event) =>
+            setDraft(createSearchDraft(event.target.value, optimisticQuery.search))
+          }
           onBlur={flushSearch}
         />
       </div>
