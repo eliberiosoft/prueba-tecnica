@@ -1,14 +1,8 @@
-import type { Role } from '../users/role.enum';
+import type { NewUser } from '../users/user-seeder.service';
 import type { CatalogCounts, StatusCounts } from './load-summary';
 import type { ClassifiedRow } from './rules/classified-row';
 import type { CatalogStructure } from './rules/catalog-structure';
 import type { CandidateProduct } from './rules/row-evaluation';
-
-export interface NewUser {
-  username: string;
-  passwordHash: string;
-  role: Role;
-}
 
 export interface ImportRowRecord {
   row: ClassifiedRow;

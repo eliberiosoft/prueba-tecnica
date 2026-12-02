@@ -4,16 +4,12 @@ import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialE
 import { Category } from '../categories/category.entity';
 import { SubCategory } from '../categories/subcategory.entity';
 import { Product } from '../products/product.entity';
+import type { NewUser } from '../users/user-seeder.service';
 import { User } from '../users/user.entity';
 import { ImportRowStatus } from './import-row-status.enum';
 import { ImportRow } from './import-row.entity';
 import { type CatalogCounts, emptyStatusCounts, type StatusCounts } from './load-summary';
-import {
-  type ImportRowRecord,
-  LoadRepository,
-  type LoadTransaction,
-  type NewUser,
-} from './load.repository';
+import { type ImportRowRecord, LoadRepository, type LoadTransaction } from './load.repository';
 import type { CatalogStructure } from './rules/catalog-structure';
 import type { CandidateProduct } from './rules/row-evaluation';
 

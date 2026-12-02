@@ -1,11 +1,7 @@
+import type { NewUser } from '../users/user-seeder.service';
 import { ImportRowStatus } from './import-row-status.enum';
 import { emptyStatusCounts, type CatalogCounts, type StatusCounts } from './load-summary';
-import {
-  type ImportRowRecord,
-  LoadRepository,
-  type LoadTransaction,
-  type NewUser,
-} from './load.repository';
+import { type ImportRowRecord, LoadRepository, type LoadTransaction } from './load.repository';
 import type { CatalogStructure } from './rules/catalog-structure';
 import type { CandidateProduct } from './rules/row-evaluation';
 

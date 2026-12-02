@@ -1,5 +1,6 @@
 import type { PasswordHasher } from '../users/password-hasher.service';
 import { Role } from '../users/role.enum';
+import { UserSeeder } from '../users/user-seeder.service';
 import { ImportRowStatus } from './import-row-status.enum';
 import { InMemoryLoadRepository } from './in-memory-load.repository.fixture';
 import { LoadService } from './load.service';
@@ -29,7 +30,7 @@ describe('LoadService', () => {
   beforeEach(() => {
     repository = new InMemoryLoadRepository();
     hasher = new FakePasswordHasher();
-    service = new LoadService(repository, hasher);
+    service = new LoadService(repository, new UserSeeder(hasher));
   });
 
   describe('primera carga', () => {

@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PasswordHasher } from '../users/password-hasher.service';
-import { SEED_USERS } from '../users/seed-users';
+import { UserSeeder } from '../users/user-seeder.service';
 import { parseCsv } from './csv-reader';
 import { ImportRowStatus } from './import-row-status.enum';
 import {
@@ -18,7 +17,7 @@ import { classifyFile, rejectUpcsInCatalog } from './rules/row-classifier';
 export class LoadService {
   constructor(
     private readonly repository: LoadRepository,
-    private readonly hasher: PasswordHasher,
+    private readonly userSeeder: UserSeeder,
   ) {}
 
   async load(csvContent: string): Promise<LoadSummary> {
@@ -74,17 +73,7 @@ export class LoadService {
   }
 
   private async seedMissingUsers(transaction: LoadTransaction): Promise<void> {
-    const existing = await transaction.findExistingUsernames(
-      SEED_USERS.map((user) => user.username),
-    );
-    const missing = SEED_USERS.filter((user) => !existing.has(user.username));
-    const newUsers = await Promise.all(
-      missing.map(async ({ username, password, role }) => ({
-        username,
-        role,
-        passwordHash: await this.hasher.hash(password),
-      })),
-    );
-    await transaction.insertUsers(newUsers);
+    const existing = await transaction.findExistingUsernames(this.userSeeder.seedUsernames());
+    await transaction.insertUsers(await this.userSeeder.usersToCreate(existing));
   }
 }
