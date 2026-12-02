@@ -16,7 +16,7 @@ export interface ImportRowRecord {
 }
 
 export interface LoadTransaction {
-  findProcessedFingerprints(): Promise<Set<string>>;
+  findProcessedFingerprints(fingerprints: readonly string[]): Promise<Set<string>>;
   findExistingUpcCodes(upcCodes: readonly string[]): Promise<Set<string>>;
   insertMissingCategories(categories: CatalogStructure['categories']): Promise<number>;
   insertMissingSubCategories(subCategories: CatalogStructure['subCategories']): Promise<number>;
@@ -24,7 +24,7 @@ export interface LoadTransaction {
   insertImportRows(records: readonly ImportRowRecord[]): Promise<void>;
   findExistingUsernames(usernames: readonly string[]): Promise<Set<string>>;
   insertUsers(users: readonly NewUser[]): Promise<void>;
-  countCatalog(): Promise<CatalogCounts>;
+  countCatalog(): Promise<Omit<CatalogCounts, 'importRows'>>;
   countImportRowsByStatus(): Promise<StatusCounts>;
 }
 

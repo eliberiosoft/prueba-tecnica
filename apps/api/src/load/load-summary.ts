@@ -33,6 +33,10 @@ export function emptyStatusCounts(): StatusCounts {
   };
 }
 
+export function sumStatusCounts(counts: StatusCounts): number {
+  return Object.values(counts).reduce((total, count) => total + count, 0);
+}
+
 export function notesWithStatus(
   rows: readonly ClassifiedRow[],
   status: ImportRowStatus,

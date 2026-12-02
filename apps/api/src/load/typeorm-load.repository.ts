@@ -17,6 +17,8 @@ import {
 import type { CatalogStructure } from './rules/catalog-structure';
 import type { CandidateProduct } from './rules/row-evaluation';
 
+const PRIMARY_KEY_COLUMN = 'code';
+
 @Injectable()
 export class TypeOrmLoadRepository extends LoadRepository {
   constructor(private readonly dataSource: DataSource) {
@@ -31,8 +33,14 @@ export class TypeOrmLoadRepository extends LoadRepository {
 class TypeOrmLoadTransaction implements LoadTransaction {
   constructor(private readonly manager: EntityManager) {}
 
-  async findProcessedFingerprints(): Promise<Set<string>> {
-    const rows = await this.manager.find(ImportRow, { select: { fingerprint: true } });
+  async findProcessedFingerprints(fingerprints: readonly string[]): Promise<Set<string>> {
+    if (fingerprints.length === 0) {
+      return new Set();
+    }
+    const rows = await this.manager.find(ImportRow, {
+      select: { fingerprint: true },
+      where: { fingerprint: In([...fingerprints]) },
+    });
     return new Set(rows.map((row) => row.fingerprint));
   }
 
@@ -47,20 +55,12 @@ class TypeOrmLoadTransaction implements LoadTransaction {
     return new Set(products.map((product) => product.upcCode));
   }
 
-  async insertMissingCategories(categories: CatalogStructure['categories']): Promise<number> {
-    if (categories.length === 0) {
-      return 0;
-    }
-    return insertedRowCount(await this.insertIgnoringExisting(Category, categories));
+  insertMissingCategories(categories: CatalogStructure['categories']): Promise<number> {
+    return this.insertIgnoringExisting(Category, categories);
   }
 
-  async insertMissingSubCategories(
-    subCategories: CatalogStructure['subCategories'],
-  ): Promise<number> {
-    if (subCategories.length === 0) {
-      return 0;
-    }
-    return insertedRowCount(await this.insertIgnoringExisting(SubCategory, subCategories));
+  insertMissingSubCategories(subCategories: CatalogStructure['subCategories']): Promise<number> {
+    return this.insertIgnoringExisting(SubCategory, subCategories);
   }
 
   async insertProducts(products: readonly CandidateProduct[]): Promise<Map<string, number>> {
@@ -106,12 +106,11 @@ class TypeOrmLoadTransaction implements LoadTransaction {
     }
   }
 
-  async countCatalog(): Promise<CatalogCounts> {
+  async countCatalog(): Promise<Omit<CatalogCounts, 'importRows'>> {
     return {
       categories: await this.manager.count(Category),
       subCategories: await this.manager.count(SubCategory),
       products: await this.manager.count(Product),
-      importRows: await this.manager.count(ImportRow),
     };
   }
 
@@ -131,18 +130,22 @@ class TypeOrmLoadTransaction implements LoadTransaction {
     return counts;
   }
 
-  private insertIgnoringExisting<T extends object>(
+  private async insertIgnoringExisting<T extends { code: string }>(
     target: new () => T,
     values: QueryDeepPartialEntity<T>[],
-  ): Promise<InsertResult> {
-    return this.manager
+  ): Promise<number> {
+    if (values.length === 0) {
+      return 0;
+    }
+    const result = await this.manager
       .createQueryBuilder()
       .insert()
       .into(target)
       .values(values)
       .orIgnore()
-      .returning('*')
+      .returning(PRIMARY_KEY_COLUMN)
       .execute();
+    return insertedRowCount(result);
   }
 }
 

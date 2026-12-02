@@ -78,8 +78,11 @@ class InMemoryLoadTransaction implements LoadTransaction {
     private readonly failingOperation: keyof LoadTransaction | null,
   ) {}
 
-  findProcessedFingerprints(): Promise<Set<string>> {
-    return Promise.resolve(new Set(this.state.importRows.map((row) => row.fingerprint)));
+  findProcessedFingerprints(fingerprints: readonly string[]): Promise<Set<string>> {
+    const processed = new Set(this.state.importRows.map((row) => row.fingerprint));
+    return Promise.resolve(
+      new Set(fingerprints.filter((fingerprint) => processed.has(fingerprint))),
+    );
   }
 
   findExistingUpcCodes(upcCodes: readonly string[]): Promise<Set<string>> {
@@ -129,12 +132,11 @@ class InMemoryLoadTransaction implements LoadTransaction {
     return Promise.resolve();
   }
 
-  countCatalog(): Promise<CatalogCounts> {
+  countCatalog(): Promise<Omit<CatalogCounts, 'importRows'>> {
     return Promise.resolve({
       categories: this.state.categories.size,
       subCategories: this.state.subCategories.size,
       products: this.state.products.size,
-      importRows: this.state.importRows.length,
     });
   }
 
