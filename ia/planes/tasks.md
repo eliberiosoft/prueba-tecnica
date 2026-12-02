@@ -76,7 +76,7 @@ Push y esperar revisión.
 vacía informa 5 categorías, 17 subcategorías, 109 productos y 11 rechazadas; repetir la carga
 informa 0 nuevos.
 
-- [ ] T005 [US1] Crear entidades y la migración inicial según data-model.md:
+- [X] T005 [US1] Crear entidades y la migración inicial según data-model.md:
   `apps/api/src/categories/category.entity.ts` (`code` `varchar(20)` PK, `name` `varchar(100)`),
   `apps/api/src/categories/subcategory.entity.ts` (`code` `varchar(30)` PK, `category_code` FK
   obligatorio, `CHECK (code LIKE category_code || '-%')`),
