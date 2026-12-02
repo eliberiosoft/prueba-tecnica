@@ -8,7 +8,7 @@
     "start": "node --env-file-if-exists=../../.env dist/main",
     "start:dev": "nest start --watch --exec \"node --env-file-if-exists=../../.env\"",
     "migration:run": "node --env-file-if-exists=../../.env dist/database/migrate",
-    "lint": "eslint \"{src,test}/**/*.ts\"",
+    "lint": "tsc --noEmit -p tsconfig.json && eslint \"{src,test}/**/*.ts\"",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json --passWithNoTests"
   },
