@@ -45,6 +45,10 @@ export class ProductsService {
     return this.saveWithInput(await this.findExisting(id), input, user, new Date());
   }
 
+  async deleteProduct(id: number): Promise<void> {
+    await this.repository.remove(await this.findExisting(id));
+  }
+
   private async saveWithInput(
     product: Product,
     input: ProductInputDto,

@@ -204,7 +204,7 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
   token. `POST /products` (201) y `PUT /products/:id` con `@Roles(Role.Admin)`. Pruebas de cada
   regla, incluida la auditoría enviada por el cliente que se ignora.
   Commit: `feat(products): crear y editar con UPC único y auditoría de la API (HU-02)`
-- [ ] T018 [US4] Eliminar y e2e: `DELETE /products/:id` (204; 404) con `@Roles(Role.Admin)` en
+- [X] T018 [US4] Eliminar y e2e: `DELETE /products/:id` (204; 404) con `@Roles(Role.Admin)` en
   `products.controller.ts`, y `apps/api/test/products.e2e-spec.ts` con supertest y repositorios
   sustituidos: 401 sin token, 403 de manager en POST/PUT/DELETE, 400 con campo indicado, 404, 409,
   500 con `requestId`, campos `token` y de auditoría ignorados, sin cabeceras CORS,

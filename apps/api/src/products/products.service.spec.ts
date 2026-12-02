@@ -5,8 +5,7 @@ import { SubCategory } from '../categories/subcategory.entity';
 import { invalidField } from '../common/validation/field-errors';
 import { Role } from '../users/role.enum';
 import type { ProductInputDto } from './dto/product-input.dto';
-import { buildProduct } from './product.fixture';
-import type { Product } from './product.entity';
+import { InMemoryProductsRepository } from './in-memory-products.repository.fixture';
 import type { ProductsRepository } from './products.repository';
 import { PRODUCT_NOT_FOUND_MESSAGE, ProductsService } from './products.service';
 
@@ -19,36 +18,6 @@ const input: ProductInputDto = {
   subCategoryCode: 'BEB-AGU',
 };
 
-class FakeProductsRepository implements Pick<
-  ProductsRepository,
-  'findPage' | 'findById' | 'upcCodeIsTaken' | 'save'
-> {
-  readonly products = new Map<number, Product>([[1, buildProduct()]]);
-  private nextId = 2;
-
-  findPage(): Promise<{ products: Product[]; total: number }> {
-    return Promise.resolve({ products: [...this.products.values()], total: this.products.size });
-  }
-
-  findById(id: number): Promise<Product | null> {
-    return Promise.resolve(this.products.get(id) ?? null);
-  }
-
-  upcCodeIsTaken(upcCode: string, exceptProductId?: number): Promise<boolean> {
-    return Promise.resolve(
-      [...this.products.values()].some(
-        (product) => product.upcCode === upcCode && product.id !== exceptProductId,
-      ),
-    );
-  }
-
-  save(product: Product): Promise<Product> {
-    product.id ??= this.nextId++;
-    this.products.set(product.id, product);
-    return Promise.resolve(product);
-  }
-}
-
 const categories: Pick<CategoriesService, 'resolveClassification'> = {
   resolveClassification: (categoryCode, subCategoryCode) =>
     subCategoryCode.startsWith(`${categoryCode}-`)
@@ -57,12 +26,12 @@ const categories: Pick<CategoriesService, 'resolveClassification'> = {
 };
 
 describe('ProductsService', () => {
-  let repository: FakeProductsRepository;
+  let repository: InMemoryProductsRepository;
   let service: ProductsService;
 
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(NOW);
-    repository = new FakeProductsRepository();
+    repository = new InMemoryProductsRepository();
     service = new ProductsService(
       repository as unknown as ProductsRepository,
       categories as CategoriesService,
@@ -151,6 +120,20 @@ describe('ProductsService', () => {
 
     it('responde 404 si el producto no existe', async () => {
       await expect(service.updateProduct(999, input, admin)).rejects.toEqual(
+        new NotFoundException(PRODUCT_NOT_FOUND_MESSAGE),
+      );
+    });
+  });
+
+  describe('eliminar', () => {
+    it('elimina un producto existente', async () => {
+      await service.deleteProduct(1);
+
+      expect(repository.products.has(1)).toBe(false);
+    });
+
+    it('responde 404 si el producto no existe', async () => {
+      await expect(service.deleteProduct(999)).rejects.toEqual(
         new NotFoundException(PRODUCT_NOT_FOUND_MESSAGE),
       );
     });

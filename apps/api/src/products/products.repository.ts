@@ -37,6 +37,10 @@ export class ProductsRepository {
     });
   }
 
+  async remove(product: Product): Promise<void> {
+    await this.products.remove(product);
+  }
+
   async save(product: Product): Promise<Product> {
     try {
       return await this.products.save(product);

@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { JwtPayload } from '../auth/jwt-payload';
@@ -41,5 +52,12 @@ export class ProductsController {
     @CurrentUser() user: JwtPayload,
   ): Promise<ProductResponseDto> {
     return this.products.updateProduct(id, input, user);
+  }
+
+  @Delete(':id')
+  @Roles(Role.Admin)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteProduct(@Param('id', productIdPipe) id: number): Promise<void> {
+    return this.products.deleteProduct(id);
   }
 }
