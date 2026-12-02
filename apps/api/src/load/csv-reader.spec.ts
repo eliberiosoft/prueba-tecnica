@@ -1,0 +1,45 @@
+import { EXPECTED_HEADER, parseCsv } from './csv-reader';
+import { readOfficialCsv } from './official-csv.fixture';
+
+const HEADER = EXPECTED_HEADER.join(',');
+
+describe('parseCsv', () => {
+  it('lee las 120 filas del CSV oficial sin el encabezado', () => {
+    expect(parseCsv(readOfficialCsv())).toHaveLength(120);
+  });
+
+  it('conserva el texto crudo sin salto de línea y el número de línea del archivo', () => {
+    const [row] = parseCsv(`${HEADER}\r\n7,Leche,778100434956,LAC,LAC-LEC,a,b,c,d\r\n`);
+
+    expect(row).toEqual({
+      lineNumber: 2,
+      raw: '7,Leche,778100434956,LAC,LAC-LEC,a,b,c,d',
+      fields: ['7', 'Leche', '778100434956', 'LAC', 'LAC-LEC', 'a', 'b', 'c', 'd'],
+    });
+  });
+
+  it('conserva una fila con columnas de más en lugar de descartarla', () => {
+    const rows = parseCsv(readOfficialCsv());
+    const extraColumns = rows.filter((row) => row.fields.length !== EXPECTED_HEADER.length);
+
+    expect(extraColumns).toHaveLength(1);
+    expect(extraColumns[0].fields).toHaveLength(10);
+  });
+
+  it('respeta las comas dentro de un campo entre comillas', () => {
+    const [row] = parseCsv(`${HEADER}\n9,"Galletas, Miel",310341316471,SNK,SNK-GAL,a,b,c,d\n`);
+
+    expect(row.fields[1]).toBe('Galletas, Miel');
+    expect(row.raw).toContain('"Galletas, Miel"');
+  });
+
+  it('no recorta los espacios de los campos, para poder detectarlos', () => {
+    const [row] = parseCsv(`${HEADER}\n7,Pan, 863794026546 ,PAN,PAN-MOL,a,b,c,d\n`);
+
+    expect(row.fields[2]).toBe(' 863794026546 ');
+  });
+
+  it('rechaza un archivo cuyo encabezado no es el esperado', () => {
+    expect(() => parseCsv('Codigo,Nombre\n1,Leche\n')).toThrow(/encabezado del CSV/);
+  });
+});

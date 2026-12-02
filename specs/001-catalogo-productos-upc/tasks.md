@@ -93,7 +93,7 @@ informa 0 nuevos.
   `apps/api/src/users/role.enum.ts` y `apps/api/src/database/migrations/<timestamp>-InitialSchema.ts`;
   script `migration:run` en `apps/api/package.json`.
   Commit: `feat(api): crear entidades y migración inicial del catálogo (HU-01)`
-- [ ] T006 [P] [US1] Leer el CSV con texto crudo y huella: `apps/api/src/load/csv-reader.ts`
+- [X] T006 [P] [US1] Leer el CSV con texto crudo y huella: `apps/api/src/load/csv-reader.ts`
   (`csv-parse/sync` con `raw`, `info`, `relax_column_count`, `bom`, `skip_empty_lines`; devuelve
   línea, texto crudo y campos; valida el encabezado) y `apps/api/src/load/fingerprint.ts`
   (`sha256(raw + "\u0000" + aparición)`). Pruebas: 120 filas del `data/productos.csv` real, la fila
