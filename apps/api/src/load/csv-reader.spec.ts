@@ -1,6 +1,6 @@
+import { OFFICIAL_CSV_EXPECTED, parseOfficialCsv } from '../../test/fixtures/official-csv.fixture';
 import { parseCsv } from './csv-reader';
 import { CSV_COLUMNS } from './rules/columns';
-import { OFFICIAL_CSV_EXPECTED, parseOfficialCsv } from './official-csv.fixture';
 
 const HEADER = CSV_COLUMNS.join(',');
 

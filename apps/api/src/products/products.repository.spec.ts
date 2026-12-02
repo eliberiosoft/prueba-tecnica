@@ -1,6 +1,6 @@
 import { QueryFailedError, type Repository } from 'typeorm';
+import { buildProduct } from '../../test/fixtures/product.fixture';
 import { UpcAlreadyExistsError } from './errors/upc-already-exists.error';
-import { buildProduct } from './product.fixture';
 import type { Product } from './product.entity';
 import { ProductsRepository } from './products.repository';
 

@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import { InMemoryProductsRepository } from '../../test/fixtures/in-memory-products.repository.fixture';
 import type { JwtPayload } from '../auth/jwt-payload';
 import type { CategoriesService } from '../categories/categories.service';
 import { SubCategory } from '../categories/subcategory.entity';
@@ -6,7 +7,6 @@ import { invalidField } from '../common/validation/field-errors';
 import { Role } from '../users/role.enum';
 import type { ProductInputDto } from './dto/product-input.dto';
 import { UpcAlreadyExistsError } from './errors/upc-already-exists.error';
-import { InMemoryProductsRepository } from './in-memory-products.repository.fixture';
 import type { ProductsRepository } from './products.repository';
 import { PRODUCT_NOT_FOUND_MESSAGE, ProductsService } from './products.service';
 

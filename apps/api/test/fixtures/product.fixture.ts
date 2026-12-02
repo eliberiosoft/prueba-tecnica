@@ -1,5 +1,5 @@
-import { SubCategory } from '../categories/subcategory.entity';
-import { Product } from './product.entity';
+import { SubCategory } from '../../src/categories/subcategory.entity';
+import { Product } from '../../src/products/product.entity';
 
 export function buildProduct(overrides: Partial<Product> = {}): Product {
   const subCategory = Object.assign(new SubCategory(), { code: 'BEB-ENE', categoryCode: 'BEB' });

@@ -1,9 +1,9 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { contextFor } from '../../test/fixtures/guards.fixture';
 import { Role } from '../users/role.enum';
 import type { AuthenticatedRequest } from './authenticated-request';
-import { contextFor } from './guards.fixture';
 import { INVALID_TOKEN_MESSAGE, JwtAuthGuard } from './jwt-auth.guard';
 
 const SECRET = 's'.repeat(64);

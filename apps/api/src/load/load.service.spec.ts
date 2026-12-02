@@ -1,10 +1,10 @@
+import { InMemoryLoadRepository } from '../../test/fixtures/in-memory-load.repository.fixture';
+import { OFFICIAL_CSV_EXPECTED, readOfficialCsv } from '../../test/fixtures/official-csv.fixture';
 import type { PasswordHasher } from '../users/password-hasher.service';
 import { Role } from '../users/role.enum';
 import { UserSeeder } from '../users/user-seeder.service';
 import { ImportRowStatus } from './import-row-status.enum';
-import { InMemoryLoadRepository } from './in-memory-load.repository.fixture';
 import { LoadService } from './load.service';
-import { OFFICIAL_CSV_EXPECTED, readOfficialCsv } from './official-csv.fixture';
 
 const NEW_VALID_ROW =
   '121,Agua Saborizada 600ml,123456789012,BEB,BEB-AGU,2026-04-01T10:00:00Z,2026-04-02T10:00:00Z,jlopez,jlopez';

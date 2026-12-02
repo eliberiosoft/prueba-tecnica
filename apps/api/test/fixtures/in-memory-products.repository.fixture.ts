@@ -1,6 +1,6 @@
 import { buildProduct } from './product.fixture';
-import type { Product } from './product.entity';
-import type { ProductsRepository } from './products.repository';
+import type { Product } from '../../src/products/product.entity';
+import type { ProductsRepository } from '../../src/products/products.repository';
 
 export class InMemoryProductsRepository implements Pick<
   ProductsRepository,

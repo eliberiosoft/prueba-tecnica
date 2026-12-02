@@ -10,13 +10,13 @@ import { Category } from '../src/categories/category.entity';
 import { SubCategory } from '../src/categories/subcategory.entity';
 import { configureHttpApp } from '../src/common/http/configure-http-app';
 import { AppConfigModule } from '../src/config/config.module';
-import { InMemoryProductsRepository } from '../src/products/in-memory-products.repository.fixture';
 import { Product } from '../src/products/product.entity';
 import { ProductsRepository } from '../src/products/products.repository';
 import { PasswordHasher } from '../src/users/password-hasher.service';
 import { Role } from '../src/users/role.enum';
 import { User } from '../src/users/user.entity';
 import { UsersRepository } from '../src/users/users.repository';
+import { InMemoryProductsRepository } from './fixtures/in-memory-products.repository.fixture';
 
 const INVALID_CREDENTIALS = 'Usuario o contraseña incorrectos';
 const newProduct = {
