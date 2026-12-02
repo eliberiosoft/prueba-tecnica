@@ -43,7 +43,7 @@ export function validateEnvironment(config: Record<string, unknown>): Environmen
   const environment = plainToInstance(EnvironmentVariables, config, {
     enableImplicitConversion: true,
   });
-  const errors = validateSync(environment, { skipMissingProperties: false });
+  const errors = validateSync(environment);
   if (errors.length > 0) {
     const messages = errors.flatMap((error) => Object.values(error.constraints ?? {}));
     throw new Error(`Configuración inválida: ${messages.join('; ')}`);
