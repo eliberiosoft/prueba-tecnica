@@ -158,7 +158,7 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
   `current-user.decorator.ts`, registrados como `APP_GUARD`. Pruebas: sin token, token mal firmado,
   `alg: none`, token expirado → 401; manager en ruta `@Roles(Role.Admin)` → 403; admin → pasa.
   Commit: `feat(auth): guard JWT global y control de roles (HU-03, HU-04)`
-- [ ] T013 [P] [US2] Restablecimiento: `apps/api/src/users/users.service.ts` (`resetPassword`,
+- [X] T013 [P] [US2] Restablecimiento: `apps/api/src/users/users.service.ts` (`resetPassword`,
   mínimo 8 caracteres) y `apps/api/src/users/cli/reset-password.ts` (pide la contraseña dos veces
   sin mostrarla o la lee de stdin; usuario inexistente → código 1 sin cambios); script
   `user:reset-password` en `apps/api/package.json`. Pruebas del servicio: cambia el hash, la

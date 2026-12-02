@@ -10,4 +10,8 @@ export class UsersRepository {
   findByUsername(username: string): Promise<User | null> {
     return this.users.findOneBy({ username });
   }
+
+  async updatePasswordHash(userId: number, passwordHash: string): Promise<void> {
+    await this.users.update({ id: userId }, { passwordHash });
+  }
 }
