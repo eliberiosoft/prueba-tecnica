@@ -32,8 +32,8 @@ describe('fingerprintRows', () => {
   });
 
   it('las 120 filas del CSV oficial tienen huellas únicas', () => {
-    const raws = parseCsv(readOfficialCsv()).map((row) => row.raw);
+    const fingerprints = parseCsv(readOfficialCsv()).map((row) => row.fingerprint);
 
-    expect(new Set(fingerprintRows(raws)).size).toBe(120);
+    expect(new Set(fingerprints).size).toBe(120);
   });
 });

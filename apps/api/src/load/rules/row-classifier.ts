@@ -1,5 +1,4 @@
 import type { CsvRow } from '../csv-reader';
-import { fingerprintRows } from '../fingerprint';
 import { ImportRowStatus } from '../import-row-status.enum';
 import type { ClassifiedRow } from './classified-row';
 import {
@@ -22,11 +21,10 @@ export function classifyFile(rows: readonly CsvRow[]): ClassifiedRow[] {
   rejectExactCopies(evaluated);
   rejectUpcsUsedEarlier(evaluated);
   warnRepeatedSourceIds(evaluated);
-  const fingerprints = fingerprintRows(rows.map((row) => row.raw));
-  return evaluated.map(({ row, evaluation }, index) => ({
+  return evaluated.map(({ row, evaluation }) => ({
     lineNumber: row.lineNumber,
     raw: row.raw,
-    fingerprint: fingerprints[index],
+    fingerprint: row.fingerprint,
     sourceId: sourceIdOf(row).slice(0, SOURCE_ID_MAX_LENGTH) || null,
     status: statusOf(evaluation),
     reasons: [...evaluation.rejections, ...evaluation.warnings, ...evaluation.normalizations],

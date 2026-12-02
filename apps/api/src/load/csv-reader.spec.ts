@@ -15,6 +15,7 @@ describe('parseCsv', () => {
     expect(row).toEqual({
       lineNumber: 2,
       raw: '7,Leche,778100434956,LAC,LAC-LEC,a,b,c,d',
+      fingerprint: expect.stringMatching(/^[0-9a-f]{64}$/) as string,
       fields: ['7', 'Leche', '778100434956', 'LAC', 'LAC-LEC', 'a', 'b', 'c', 'd'],
     });
   });

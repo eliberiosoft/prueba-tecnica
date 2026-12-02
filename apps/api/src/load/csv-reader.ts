@@ -1,9 +1,11 @@
 import { parse } from 'csv-parse/sync';
+import { fingerprintRows } from './fingerprint';
 import { CSV_COLUMNS } from './rules/columns';
 
 export interface CsvRow {
   lineNumber: number;
   raw: string;
+  fingerprint: string;
   fields: string[];
 }
 
@@ -25,9 +27,12 @@ export function parseCsv(content: string): CsvRow[] {
   });
   const [header, ...rows] = records.map(toParsedRecord);
   assertExpectedHeader(header?.record ?? []);
-  return rows.map(({ record, raw, info }) => ({
+  const raws = rows.map(({ raw }) => raw.replace(TRAILING_LINE_BREAK, ''));
+  const fingerprints = fingerprintRows(raws);
+  return rows.map(({ record, info }, index) => ({
     lineNumber: info.lines,
-    raw: raw.replace(TRAILING_LINE_BREAK, ''),
+    raw: raws[index],
+    fingerprint: fingerprints[index],
     fields: record,
   }));
 }
