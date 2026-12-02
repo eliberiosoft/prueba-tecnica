@@ -183,7 +183,7 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
   `exceptionFactory` del `ValidationPipe` con `errors: [{ field, message }]` en español. Pruebas:
   formato de 400, 404 y 500, y que el 500 no expone el mensaje interno.
   Commit: `feat(api): filtro global de errores con requestId (HU-02)`
-- [ ] T015 [P] [US3] Categorías de solo lectura: `apps/api/src/categories/categories.repository.ts`,
+- [X] T015 [P] [US3] Categorías de solo lectura: `apps/api/src/categories/categories.repository.ts`,
   `categories.service.ts`, `categories.controller.ts`, `dto/category-response.dto.ts`,
   `dto/subcategory-response.dto.ts`, `category.mapper.ts` y `categories.module.ts`;
   `GET /categories` y `GET /categories/:categoryCode/subcategories` (404 si la categoría no
