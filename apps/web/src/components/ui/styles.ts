@@ -1,3 +1,9 @@
+export const PAGE_CONTAINER = 'mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8';
+
+export const PAGE_TITLE = 'text-2xl font-semibold tracking-tight text-gray-900';
+
+export const PAGE_HEADER = 'mb-6 flex flex-wrap items-center justify-between gap-3';
+
 const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 

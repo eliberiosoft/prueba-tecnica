@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { DeleteProductButton } from '@/components/products/delete-product-button';
 import { ProductDetail } from '@/components/products/product-detail';
 import { ProductNotFound } from '@/components/products/product-not-found';
+import { BUTTON, PAGE_CONTAINER, PAGE_HEADER, PAGE_TITLE } from '@/components/ui/styles';
 import { findProduct } from '@/lib/api-server';
 import { editProductPath, ROUTES } from '@/lib/paths';
 import { requireSession } from '@/lib/server-session';
@@ -22,16 +23,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   return (
-    <main>
-      <div className="page-header">
-        <h1>Detalle del producto</h1>
-        <div className="actions">
-          <Link className="button" href={ROUTES.products}>
+    <main className={PAGE_CONTAINER}>
+      <div className={PAGE_HEADER}>
+        <h1 className={PAGE_TITLE}>Detalle del producto</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link className={BUTTON.secondary} href={ROUTES.products}>
             Volver al listado
           </Link>
           {canManageProducts(session.role) && (
             <>
-              <Link className="button" href={editProductPath(product.id)}>
+              <Link className={BUTTON.secondary} href={editProductPath(product.id)}>
                 Editar
               </Link>
               <DeleteProductButton

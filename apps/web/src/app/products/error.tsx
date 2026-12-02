@@ -1,6 +1,6 @@
 'use client';
 
-import { BUTTON } from '@/components/ui/styles';
+import { BUTTON, PAGE_CONTAINER } from '@/components/ui/styles';
 
 interface ProductsErrorProps {
   retry: () => void;
@@ -8,7 +8,7 @@ interface ProductsErrorProps {
 
 export default function ProductsError({ retry }: ProductsErrorProps) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <main className={PAGE_CONTAINER}>
       <div
         className="flex flex-col items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-6"
         role="alert"

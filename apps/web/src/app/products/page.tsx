@@ -4,7 +4,7 @@ import { ActionNotice } from '@/components/products/action-notice';
 import { ProductFilters } from '@/components/products/product-filters';
 import { ProductResults } from '@/components/products/product-results';
 import { ProductTableSkeleton } from '@/components/products/product-table-skeleton';
-import { BUTTON } from '@/components/ui/styles';
+import { BUTTON, PAGE_CONTAINER, PAGE_HEADER, PAGE_TITLE } from '@/components/ui/styles';
 import { getCategories, getSubcategories } from '@/lib/api-server';
 import { ROUTES } from '@/lib/paths';
 import {
@@ -29,9 +29,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const subcategories = knownCategory ? await getSubcategories(query.categoryCode) : [];
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Productos</h1>
+    <main className={PAGE_CONTAINER}>
+      <div className={PAGE_HEADER}>
+        <h1 className={PAGE_TITLE}>Productos</h1>
         {canManage && (
           <Link className={BUTTON.primary} href={ROUTES.newProduct}>
             Nuevo producto
