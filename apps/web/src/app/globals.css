@@ -278,6 +278,7 @@ th {
 
 .dialog {
   max-width: 28rem;
+  white-space: normal;
   padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
