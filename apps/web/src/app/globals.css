@@ -77,29 +77,6 @@
     color: var(--color-muted);
   }
 
-  .app-header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .app-title {
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .session {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
   .page-header {
     display: flex;
     flex-wrap: wrap;
