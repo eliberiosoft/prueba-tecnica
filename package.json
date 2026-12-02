@@ -1,6 +1,20 @@
 {
   "name": "prueba-tecnica",
   "private": true,
-  "workspaces": ["apps/*"],
-  "engines": { "node": ">=22" }
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
 }

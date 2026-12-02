@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.next/
+coverage/
+package-lock.json
+data/
+ia/
+specs/
+.specify/
+.claude/
+*.md
+*.pdf

@@ -35,7 +35,7 @@ las pruebas. Ningún commit mezcla `apps/api`, `apps/web` y `services/`.
 
 **Purpose**: `apps/api` y `apps/web` dentro del workspace, API conectada a la db, ESLint y Prettier.
 
-- [ ] T001 Configurar la raíz: en `package.json` agregar los scripts `build`, `lint`,
+- [X] T001 Configurar la raíz: en `package.json` agregar los scripts `build`, `lint`,
   `format:check` y `test` que recorren los workspaces (`--workspaces --if-present`); crear
   `.prettierrc.json` (comillas simples, coma final, ancho 100) y `.prettierignore`; actualizar
   `.env.example` con `JWT_SECRET=cambiar-por-secreto-aleatorio`, `JWT_EXPIRES_IN=1h`,
