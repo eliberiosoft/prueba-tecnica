@@ -176,7 +176,7 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
 **Independent Test**: los escenarios de contracts/api.md con curl: 200, 201, 204, 400, 401, 403,
 404, 409 y 500 con `requestId`.
 
-- [ ] T014 [US3] Errores: `apps/api/src/common/request-id/request-id.middleware.ts` (usa
+- [X] T014 [US3] Errores: `apps/api/src/common/request-id/request-id.middleware.ts` (usa
   `X-Request-Id` válido o genera UUID; lo devuelve en el header),
   `apps/api/src/common/filters/all-exceptions.filter.ts` (`{ statusCode, message, errors?,
   requestId }`; error desconocido → 500 "Ocurrió un error inesperado" y detalle solo en el log) y
