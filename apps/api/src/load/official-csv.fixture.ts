@@ -1,16 +1,37 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseCsv } from './csv-reader';
+import { type CsvRow, parseCsv } from './csv-reader';
+import { ImportRowStatus } from './import-row-status.enum';
+import type { CatalogCounts, StatusCounts } from './load-summary';
+import { sourceIdOf } from './rules/file-rules';
 
-export const OFFICIAL_CSV_PATH = resolve(__dirname, '../../../../data/productos.csv');
+const OFFICIAL_CSV_PATH = resolve(__dirname, '../../../../data/productos.csv');
+
+export const OFFICIAL_CSV_EXPECTED: { totals: CatalogCounts; statusCounts: StatusCounts } = {
+  totals: { categories: 5, subCategories: 17, products: 109, importRows: 120 },
+  statusCounts: {
+    [ImportRowStatus.Loaded]: 102,
+    [ImportRowStatus.Normalized]: 2,
+    [ImportRowStatus.Warning]: 5,
+    [ImportRowStatus.Rejected]: 11,
+  },
+};
+
+let officialContent: string | undefined;
 
 export function readOfficialCsv(): string {
-  return readFileSync(OFFICIAL_CSV_PATH, 'utf8');
+  officialContent ??= readFileSync(OFFICIAL_CSV_PATH, 'utf8');
+  return officialContent;
+}
+
+export function parseOfficialCsv(): CsvRow[] {
+  return parseCsv(readOfficialCsv());
 }
 
 export function officialFieldsById(sourceId: string, occurrence = 1): string[] {
-  const matches = parseCsv(readOfficialCsv()).filter((row) => row.fields[0]?.trim() === sourceId);
-  const row = matches[occurrence - 1];
+  const row = parseOfficialCsv().filter((candidate) => sourceIdOf(candidate) === sourceId)[
+    occurrence - 1
+  ];
   if (!row) {
     throw new Error(`El CSV oficial no tiene la aparición ${occurrence} del Id ${sourceId}`);
   }

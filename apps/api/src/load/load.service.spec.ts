@@ -4,7 +4,7 @@ import { UserSeeder } from '../users/user-seeder.service';
 import { ImportRowStatus } from './import-row-status.enum';
 import { InMemoryLoadRepository } from './in-memory-load.repository.fixture';
 import { LoadService } from './load.service';
-import { readOfficialCsv } from './official-csv.fixture';
+import { OFFICIAL_CSV_EXPECTED, readOfficialCsv } from './official-csv.fixture';
 
 const NEW_VALID_ROW =
   '121,Agua Saborizada 600ml,123456789012,BEB,BEB-AGU,2026-04-01T10:00:00Z,2026-04-02T10:00:00Z,jlopez,jlopez';
@@ -37,22 +37,17 @@ describe('LoadService', () => {
     it('crea 5 categorías, 17 subcategorías, 109 productos y registra las 120 filas', async () => {
       const summary = await service.load(readOfficialCsv());
 
-      const expected = { categories: 5, subCategories: 17, products: 109, importRows: 120 };
-      expect(summary.totals).toEqual(expected);
-      expect(summary.inserted).toEqual(expected);
+      expect(summary.totals).toEqual(OFFICIAL_CSV_EXPECTED.totals);
+      expect(summary.inserted).toEqual(OFFICIAL_CSV_EXPECTED.totals);
     });
 
     it('informa 102 cargadas, 2 normalizadas, 5 con aviso y 11 rechazadas con su detalle', async () => {
       const summary = await service.load(readOfficialCsv());
 
-      expect(summary.totalsByStatus).toEqual({
-        [ImportRowStatus.Loaded]: 102,
-        [ImportRowStatus.Normalized]: 2,
-        [ImportRowStatus.Warning]: 5,
-        [ImportRowStatus.Rejected]: 11,
-      });
-      expect(summary.rejectedRows).toHaveLength(11);
-      expect(summary.warningRows).toHaveLength(5);
+      const { statusCounts } = OFFICIAL_CSV_EXPECTED;
+      expect(summary.totalsByStatus).toEqual(statusCounts);
+      expect(summary.rejectedRows).toHaveLength(statusCounts[ImportRowStatus.Rejected]);
+      expect(summary.warningRows).toHaveLength(statusCounts[ImportRowStatus.Warning]);
       expect(summary.rejectedRows[0]).toEqual({
         lineNumber: expect.any(Number) as number,
         sourceId: expect.any(String) as string,
@@ -75,7 +70,9 @@ describe('LoadService', () => {
       await service.load(readOfficialCsv());
 
       const rows = repository.state.importRows;
-      expect(rows.filter((row) => row.productId !== null)).toHaveLength(109);
+      expect(rows.filter((row) => row.productId !== null)).toHaveLength(
+        OFFICIAL_CSV_EXPECTED.totals.products,
+      );
       expect(
         rows.filter((row) => row.status === ImportRowStatus.Rejected && row.productId),
       ).toEqual([]);
@@ -103,12 +100,7 @@ describe('LoadService', () => {
         products: 0,
         importRows: 0,
       });
-      expect(summary.totals).toEqual({
-        categories: 5,
-        subCategories: 17,
-        products: 109,
-        importRows: 120,
-      });
+      expect(summary.totals).toEqual(OFFICIAL_CSV_EXPECTED.totals);
       expect(summary.rejectedRows).toEqual([]);
       expect(summary.warningRows).toEqual([]);
     });
@@ -129,7 +121,7 @@ describe('LoadService', () => {
 
       const summary = await service.load(readOfficialCsv());
 
-      expect(summary.totals.products).toBe(108);
+      expect(summary.totals.products).toBe(OFFICIAL_CSV_EXPECTED.totals.products - 1);
       expect(repository.findProductByUpc('795106933306')).toBeUndefined();
     });
 
@@ -153,7 +145,8 @@ describe('LoadService', () => {
       const summary = await service.load(`${readOfficialCsv()}${NEW_VALID_ROW}\n`);
 
       expect(summary.inserted).toMatchObject({ products: 1, importRows: 1 });
-      expect(summary.totals).toMatchObject({ products: 110, importRows: 121 });
+      const { products, importRows } = OFFICIAL_CSV_EXPECTED.totals;
+      expect(summary.totals).toMatchObject({ products: products + 1, importRows: importRows + 1 });
     });
 
     it('rechaza una fila nueva cuyo UPC ya creó un admin en el catálogo', async () => {
@@ -183,7 +176,7 @@ describe('LoadService', () => {
   });
 
   it('no guarda nada si la carga falla a mitad de la transacción', async () => {
-    repository.failingOperation = 'insertImportRows';
+    repository.failImportRows = true;
 
     await expect(service.load(readOfficialCsv())).rejects.toThrow('Fallo simulado');
 

@@ -33,6 +33,14 @@ export function emptyStatusCounts(): StatusCounts {
   };
 }
 
+export function countByStatus(rows: readonly { status: ImportRowStatus }[]): StatusCounts {
+  const counts = emptyStatusCounts();
+  for (const { status } of rows) {
+    counts[status] += 1;
+  }
+  return counts;
+}
+
 export function sumStatusCounts(counts: StatusCounts): number {
   return Object.values(counts).reduce((total, count) => total + count, 0);
 }

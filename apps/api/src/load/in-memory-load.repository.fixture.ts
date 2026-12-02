@@ -1,6 +1,6 @@
 import type { NewUser } from '../users/user-seeder.service';
-import { ImportRowStatus } from './import-row-status.enum';
-import { emptyStatusCounts, type CatalogCounts, type StatusCounts } from './load-summary';
+import type { ImportRowStatus } from './import-row-status.enum';
+import { type CatalogCounts, countByStatus, type StatusCounts } from './load-summary';
 import { type ImportRowRecord, LoadRepository, type LoadTransaction } from './load.repository';
 import type { CatalogStructure } from './rules/catalog-structure';
 import type { CandidateProduct } from './rules/row-evaluation';
@@ -10,14 +10,14 @@ export interface StoredProduct extends Omit<CandidateProduct, 'categoryCode' | '
   sourceId: number | null;
 }
 
-export interface StoredImportRow {
+interface StoredImportRow {
   fingerprint: string;
   status: ImportRowStatus;
   reasons: string[];
   productId: number | null;
 }
 
-export interface InMemoryLoadState {
+interface InMemoryLoadState {
   categories: Set<string>;
   subCategories: Map<string, string>;
   products: Map<number, StoredProduct>;
@@ -36,17 +36,17 @@ export class InMemoryLoadRepository extends LoadRepository {
     nextProductId: 1,
   };
 
-  failingOperation: keyof LoadTransaction | null = null;
+  failImportRows = false;
 
   async inTransaction<T>(work: (transaction: LoadTransaction) => Promise<T>): Promise<T> {
     const draft = structuredClone(this.state);
-    const result = await work(new InMemoryLoadTransaction(draft, this.failingOperation));
+    const result = await work(new InMemoryLoadTransaction(draft, this.failImportRows));
     this.state = draft;
     return result;
   }
 
   deleteProductByUpc(upcCode: string): void {
-    const product = [...this.state.products.values()].find((item) => item.upcCode === upcCode);
+    const product = this.findProductByUpc(upcCode);
     if (!product) {
       throw new Error(`No existe el producto con UPC ${upcCode}`);
     }
@@ -71,7 +71,7 @@ export class InMemoryLoadRepository extends LoadRepository {
 class InMemoryLoadTransaction implements LoadTransaction {
   constructor(
     private readonly state: InMemoryLoadState,
-    private readonly failingOperation: keyof LoadTransaction | null,
+    private readonly failImportRows: boolean,
   ) {}
 
   findProcessedFingerprints(fingerprints: readonly string[]): Promise<Set<string>> {
@@ -109,7 +109,7 @@ class InMemoryLoadTransaction implements LoadTransaction {
   }
 
   insertImportRows(records: readonly ImportRowRecord[]): Promise<void> {
-    if (this.failingOperation === 'insertImportRows') {
+    if (this.failImportRows) {
       return Promise.reject(new Error('Fallo simulado al guardar las filas de origen'));
     }
     for (const { row, productId } of records) {
@@ -137,10 +137,6 @@ class InMemoryLoadTransaction implements LoadTransaction {
   }
 
   countImportRowsByStatus(): Promise<StatusCounts> {
-    const counts = emptyStatusCounts();
-    for (const row of this.state.importRows) {
-      counts[row.status] += 1;
-    }
-    return Promise.resolve(counts);
+    return Promise.resolve(countByStatus(this.state.importRows));
   }
 }

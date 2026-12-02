@@ -1,6 +1,5 @@
-import { parseCsv } from './csv-reader';
 import { fingerprintRows } from './fingerprint';
-import { readOfficialCsv } from './official-csv.fixture';
+import { OFFICIAL_CSV_EXPECTED, parseOfficialCsv } from './official-csv.fixture';
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
@@ -32,8 +31,8 @@ describe('fingerprintRows', () => {
   });
 
   it('las 120 filas del CSV oficial tienen huellas únicas', () => {
-    const fingerprints = parseCsv(readOfficialCsv()).map((row) => row.fingerprint);
+    const fingerprints = parseOfficialCsv().map((row) => row.fingerprint);
 
-    expect(new Set(fingerprints).size).toBe(120);
+    expect(new Set(fingerprints).size).toBe(OFFICIAL_CSV_EXPECTED.totals.importRows);
   });
 });

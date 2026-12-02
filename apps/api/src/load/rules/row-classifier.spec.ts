@@ -1,43 +1,30 @@
-import { parseCsv } from '../csv-reader';
 import { ImportRowStatus } from '../import-row-status.enum';
-import { readOfficialCsv } from '../official-csv.fixture';
+import { countByStatus } from '../load-summary';
+import { OFFICIAL_CSV_EXPECTED, parseOfficialCsv } from '../official-csv.fixture';
 import { deriveCatalogStructure } from './catalog-structure';
 import { type ClassifiedRow, productsOf } from './classified-row';
 import { classifyFile, rejectUpcsInCatalog } from './row-classifier';
-
-function classifyOfficial(): ClassifiedRow[] {
-  return classifyFile(parseCsv(readOfficialCsv()));
-}
-
-function countByStatus(rows: readonly ClassifiedRow[]): Record<string, number> {
-  return rows.reduce<Record<string, number>>(
-    (counts, row) => ({ ...counts, [row.status]: (counts[row.status] ?? 0) + 1 }),
-    {},
-  );
-}
 
 function rowsWithSourceId(rows: readonly ClassifiedRow[], sourceId: string): ClassifiedRow[] {
   return rows.filter((row) => row.sourceId === sourceId);
 }
 
+const officialRows = classifyFile(parseOfficialCsv());
+const { totals, statusCounts } = OFFICIAL_CSV_EXPECTED;
+
 describe('classifyFile con el CSV oficial', () => {
-  const rows = classifyOfficial();
+  const rows = officialRows;
 
   it('clasifica las 120 filas: 102 cargadas, 2 normalizadas, 5 con aviso y 11 rechazadas', () => {
-    expect(rows).toHaveLength(120);
-    expect(countByStatus(rows)).toEqual({
-      [ImportRowStatus.Loaded]: 102,
-      [ImportRowStatus.Normalized]: 2,
-      [ImportRowStatus.Warning]: 5,
-      [ImportRowStatus.Rejected]: 11,
-    });
+    expect(rows).toHaveLength(totals.importRows);
+    expect(countByStatus(rows)).toEqual(statusCounts);
   });
 
   it('genera 109 productos con UPC únicos', () => {
     const products = productsOf(rows);
 
-    expect(products).toHaveLength(109);
-    expect(new Set(products.map((product) => product.upcCode)).size).toBe(109);
+    expect(products).toHaveLength(totals.products);
+    expect(new Set(products.map((product) => product.upcCode)).size).toBe(totals.products);
   });
 
   it('deduce 5 categorías y 17 subcategorías por el prefijo', () => {
@@ -51,7 +38,7 @@ describe('classifyFile con el CSV oficial', () => {
       'SNK',
     ]);
     expect(structure.categories[0]).toEqual({ code: 'BEB', name: 'BEB' });
-    expect(structure.subCategories).toHaveLength(17);
+    expect(structure.subCategories).toHaveLength(totals.subCategories);
     expect(structure.subCategories).toContainEqual({ code: 'LAC-LEC', categoryCode: 'LAC' });
   });
 
@@ -92,18 +79,18 @@ describe('classifyFile con el CSV oficial', () => {
   });
 
   it('no depende del orden de las filas para las categorías y subcategorías', () => {
-    const reversed = classifyFile(parseCsv(readOfficialCsv()).reverse());
+    const reversed = classifyFile(parseOfficialCsv().reverse());
 
     expect(deriveCatalogStructure(productsOf(reversed))).toEqual(
       deriveCatalogStructure(productsOf(rows)),
     );
-    expect(countByStatus(reversed)[ImportRowStatus.Rejected]).toBe(11);
+    expect(countByStatus(reversed)).toEqual(statusCounts);
   });
 });
 
 describe('rejectUpcsInCatalog', () => {
   it('rechaza una fila nueva cuyo UPC ya existe en el catálogo', () => {
-    const [row] = classifyOfficial();
+    const [row] = officialRows;
 
     const [checked] = rejectUpcsInCatalog([row], new Set(['795106933306']));
 
@@ -113,7 +100,7 @@ describe('rejectUpcsInCatalog', () => {
   });
 
   it('deja intacta una fila cuyo UPC no está en el catálogo', () => {
-    const [row] = classifyOfficial();
+    const [row] = officialRows;
 
     expect(rejectUpcsInCatalog([row], new Set(['000000000000']))).toEqual([row]);
   });
