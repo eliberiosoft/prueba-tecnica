@@ -1,0 +1,6 @@
+{
+  "name": "prueba-tecnica",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=22" }
+}
