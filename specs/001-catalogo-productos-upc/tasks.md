@@ -108,7 +108,7 @@ informa 0 nuevos.
   Normalización: espacios y mayúsculas. Una prueba por regla con su fila de ejemplo (Id 103, 104,
   105, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117, 118); ningún Id en el código.
   Commit: `feat(api): validar y normalizar cada fila del CSV (HU-01)`
-- [ ] T008 [US1] Reglas entre filas y clasificador en `apps/api/src/load/rules/file-rules.ts`
+- [X] T008 [US1] Reglas entre filas y clasificador en `apps/api/src/load/rules/file-rules.ts`
   (copia exacta de una fila anterior; UPC usado por una fila anterior válida; sourceId repetido
   con contenido distinto → aviso en todas) y `apps/api/src/load/rules/row-classifier.ts` (acumula
   motivos; estado por gravedad rechazo > aviso > normalización > cargada; UPC presente en el

@@ -14,6 +14,12 @@ export const Reasons = {
   invalidCheckDigit: (value: string) => `El dígito verificador del UPC ${value} es incorrecto`,
   emptyDescription: () => 'La descripción está vacía',
   updatedBeforeAdded: () => 'La fecha de modificación es anterior a la de alta',
+  exactCopy: (firstLine: number) => `Copia exacta de la línea ${firstLine}`,
+  duplicateUpcInFile: (upcCode: string, firstLine: number) =>
+    `El UPC ${upcCode} ya lo usa la línea ${firstLine}`,
+  upcInCatalog: (upcCode: string) => `El UPC ${upcCode} ya existe en el catálogo`,
+  repeatedSourceId: (sourceId: string, otherLines: number[]) =>
+    `El Id ${sourceId} se repite con otro contenido en la línea ${otherLines.join(', ')}`,
   trimmedSpaces: (columns: string[]) => `Se quitaron espacios en: ${columns.join(', ')}`,
   uppercasedCodes: (columns: string[]) => `Se pasaron a mayúsculas: ${columns.join(', ')}`,
 } as const;
