@@ -22,3 +22,4 @@
 | Especificación | Id 50 repetido: cargar ambas filas con aviso | Acepté | Son productos distintos con el mismo Id de origen |
 | Especificación | No exigir el dígito verificador UPC en la API | Acepté | Igual que en la carga, donde solo genera aviso |
 | Tareas | Confirmación de borrado con `window.confirm` o con un diálogo propio | Elegí el diálogo propio con el elemento `<dialog>` nativo | Accesible y sin dependencias |
+| Implementación | Dockerfile de la web (T026) y nginx como único origen (T027) | Lo dejé fuera de esta entrega; el compose levanta `db` y `api`, y `stack.sh` arranca la web con npm en el puerto 3001 | Por tiempo, para priorizar el Front obligatorio |
