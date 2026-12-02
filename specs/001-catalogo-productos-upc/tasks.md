@@ -320,7 +320,7 @@ quickstart.md §3, §4 y §5 en el navegador.
 
 **Purpose**: README e `ia/` listos para el evaluador.
 
-- [ ] T030 Completar `README.md` (requisitos, levantar con `./scripts/stack.sh up`, carga y su
+- [X] T030 Completar `README.md` (requisitos, levantar con `./scripts/stack.sh up`, carga y su
   resumen, credenciales, ejemplo de login con curl, restablecer contraseña, supuestos y la tabla de
   sustituciones de spec.md "Diferencias con el PDF") y `ia/README.md` (herramientas y flujo; la
   tabla "Qué acepté, modifiqué y descarté" se completa preguntando al usuario, sin inventar).
