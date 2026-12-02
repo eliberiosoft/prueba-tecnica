@@ -243,8 +243,8 @@ quickstart.md §3, §4 y §5 en el navegador.
   Commit: `feat(web): tabla paginada de productos según el rol (HU-02, HU-04)`
 - [ ] T022 [US3] Detalle y eliminación: `apps/web/src/app/products/[id]/page.tsx` y
   `apps/web/src/components/products/product-detail.tsx` (todos los campos; 404 con mensaje claro),
-  `apps/web/src/components/products/delete-product-button.tsx` (diálogo de confirmación propio,
-  sin `window.confirm`; al confirmar, `DELETE` y listado actualizado) usado en la tabla y en el
+  `apps/web/src/components/products/delete-product-button.tsx` (diálogo de confirmación propio
+  con el elemento `<dialog>` nativo, accesible y sin dependencias, en lugar de `window.confirm`; al confirmar, `DELETE` y listado actualizado) usado en la tabla y en el
   detalle.
   Commit: `feat(web): detalle de producto y eliminación con confirmación (HU-02)`
 - [ ] T023 [US8] Formulario: `apps/web/src/components/products/product-form.tsx` (obligatorios
