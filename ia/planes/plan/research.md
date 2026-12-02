@@ -1,0 +1,155 @@
+# Research: Catálogo de Productos UPC
+
+Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-01.
+
+## 1. Versiones compatibles con Node 22
+
+- **Decisión**: Node 22 LTS; NestJS 12 (`@nestjs/core`, `@nestjs/jwt`, `@nestjs/config`,
+  `@nestjs/typeorm`, `@nestjs/testing`); TypeORM 0.3.x (0.3.31) con `pg` 8; class-validator 0.15 y
+  class-transformer 0.5; argon2 0.45; csv-parse 7; Next.js 16 con React 19; TypeScript ~6.0;
+  ESLint 10 con typescript-eslint; Prettier 3; Jest 30 con ts-jest 29; supertest 7.
+- **Razón**: todas declaran soporte para Node 22. TypeScript 7 (última) queda fuera porque
+  typescript-eslint exige `<6.1.0` y ts-jest `<7`; Nest CLI fija `~6.0.2`.
+- **Alternativas**: TypeORM 1.x (la acepta `@nestjs/typeorm` 12, pero 0.3 es la línea con más
+  documentación y uso; no aporta nada que la prueba necesite). TypeScript 7 (rompe lint y pruebas).
+
+## 2. Middleware de Next.js 16
+
+- **Decisión**: el "middleware" que redirige a `/login` se implementa en `src/proxy.ts`, el nombre
+  que usa Next.js 16 para el antiguo `middleware.ts`. Solo comprueba si existe la cookie de sesión.
+- **Razón**: en Next.js 16 `middleware.ts` está obsoleto; la función es la misma.
+- **Alternativas**: Next.js 15 con `middleware.ts` (versión anterior sin necesidad).
+
+## 3. Sesión, cookie y BFF
+
+- **Decisión**: `POST /bff/auth/login` llama a `POST /auth/login` de la API, guarda el
+  `accessToken` en la cookie `session` (`httpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age` igual a
+  la vigencia del token) y responde solo `{ username, role }`. `POST /bff/auth/logout` borra la
+  cookie. `/bff/[...path]` reenvía a `API_INTERNAL_URL` con `Authorization: Bearer`, solo para las
+  rutas permitidas (`products`, `categories`). Si la API responde 401, el BFF borra la cookie y
+  responde 401; el cliente redirige a `/login?expirada=1`.
+- **Secure**: la cookie lleva `Secure` cuando `PUBLIC_ORIGIN` usa `https`. El entorno de evaluación
+  es `http://localhost`, donde algunos navegadores descartan cookies `Secure`; un despliegue de
+  producción usa `https` y la marca se activa sola.
+- **Rol en la UI**: los Server Components leen el rol y el usuario decodificando el payload del
+  token en el servidor (`jose.decodeJwt`), solo para mostrar u ocultar opciones. La autorización
+  real la hace la API.
+- **Origin**: toda escritura en `/bff` exige `Origin` igual a `PUBLIC_ORIGIN`; si falta o difiere,
+  403.
+- **Alternativas**: guardar el rol en una segunda cookie legible (duplica estado); NextAuth (más
+  dependencia de la necesaria).
+
+## 4. Autenticación en la API
+
+- **Decisión**: `JwtModule` con `algorithm: 'HS256'`, `expiresIn: '1h'` y verificación con
+  `algorithms: ['HS256']`. `JwtAuthGuard` global con decorador `@Public()` para login y health;
+  `RolesGuard` global con `@Roles(Role.Admin)` en las escrituras. Payload: `sub`, `username`,
+  `role`.
+- **Mensaje 401 único**: si el usuario no existe se verifica igualmente contra un hash argon2 fijo,
+  para que el tiempo de respuesta no revele si existe.
+- **Contraseñas**: argon2id con los parámetros por defecto de la librería.
+- **Restablecimiento**: `npm run user:reset-password -w apps/api -- <usuario>` pide la contraseña
+  nueva dos veces sin mostrarla (o la lee de stdin si no hay terminal), para que no quede en el
+  historial del shell. Mínimo 8 caracteres.
+- **Alternativas**: Passport (capa extra para un único esquema Bearer); contraseña como argumento
+  (queda en el historial).
+
+## 5. Carga del CSV
+
+- **Lectura**: `csv-parse/sync` con `raw: true`, `info: true`, `relax_column_count: true`, `bom: true`,
+  `skip_empty_lines: true`. Así se obtienen el texto crudo y la línea de cada fila, incluidas las de
+  columnas de más (Id 118), sin perderlas.
+- **Huella**: `sha256(textoCrudo + "\u0000" + númeroDeAparición)`, donde el número de aparición
+  cuenta las filas con texto crudo idéntico (las dos copias del Id 2 son 1 y 2). No depende del Id
+  ni de la línea.
+- **Clasificación**: funciones puras en `load/rules/`, sin acceso a base de datos:
+  1. reglas por fila (columnas, obligatorios, Id entero, formato de UPC, fechas, prefijo);
+  2. normalización (espacios, mayúsculas en códigos);
+  3. reglas entre filas sobre el archivo completo (copia exacta, UPC usado antes por una fila
+     válida, sourceId repetido con contenido distinto: aviso en todas);
+  4. avisos por fila (dígito verificador, descripción vacía, modificación antes del alta);
+  5. contra el catálogo, solo para filas nuevas: UPC que ya existe → rechazo.
+  Una fila acumula todos sus motivos. Las reglas entre filas se evalúan siempre sobre el archivo
+  completo, para que una segunda carga clasifique igual.
+- **Fechas**: regex `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$` y comprobación de que la fecha existe
+  (convertir y volver a formatear da el mismo texto; el 30 de febrero falla).
+- **Transacción**: toda la carga (usuarios, categorías, subcategorías, productos, filas de origen)
+  en una sola transacción; si algo falla no queda nada a medias. Inserciones de catálogo con
+  `ON CONFLICT DO NOTHING`.
+- **Comando**: `npm run load -w apps/api` ejecuta `dist/load/load.main.js`, que crea un contexto de
+  Nest sin servidor HTTP (`NestFactory.createApplicationContext`). En Docker se ejecuta dentro del
+  contenedor de la API con el CSV montado en `/data` (solo lectura).
+- **Alternativas**: `COPY` de PostgreSQL a una tabla temporal (no conserva las filas mal formadas
+  como texto crudo); endpoint de carga (prohibido por Const. IX).
+
+## 6. Paginación y contrato de productos
+
+- **Decisión**: `GET /products?page=1&pageSize=20` (`pageSize` máximo 100) devuelve
+  `{ items, page, pageSize, total }`, ordenado por `updatedDate` descendente y luego `id`. El
+  listado del Front recorre todas las páginas con controles anterior/siguiente.
+- **Razón**: HU-02 pide ver "todos los productos"; con paginación siguen siendo accesibles todos,
+  sin descargar el catálogo entero en cada vista.
+- **Edición**: solo `PUT /products/:id` (reemplazo completo) con `upcCode`, `categoryCode` y
+  `subCategoryCode` obligatorios. El PDF acepta "PUT / PATCH"; un único método evita dos contratos.
+- **Campos ignorados**: `ValidationPipe` con `whitelist: true` y `transform: true` descarta campos no
+  declarados (auditoría, `token`) sin error, como pide FR-028. Como la API ya no recibe fechas, el
+  caso límite de fechas con milisegundos no se presenta.
+
+## 7. Errores y requestId
+
+- **Decisión**: middleware que toma `X-Request-Id` de nginx (`$request_id`) si es válido o genera un
+  UUID, lo expone en la respuesta y en el log. Filtro global: `HttpException` →
+  `{ statusCode, message, errors?, requestId }`; cualquier otro error → 500 con
+  "Ocurrió un error inesperado" y el `requestId`, y el detalle completo en el log.
+- **Unicidad**: el servicio comprueba el UPC antes de guardar; el repositorio traduce además la
+  violación de unicidad de PostgreSQL (`23505`) a 409, para la carrera entre dos admins.
+
+## 8. Configuración y secretos
+
+- **Decisión**: `@nestjs/config` con una clase validada por class-validator; si falta una variable o
+  `JWT_SECRET` tiene menos de 32 caracteres, la API no arranca. En la web, un módulo `lib/config.ts`
+  valida `API_INTERNAL_URL` y `PUBLIC_ORIGIN` al cargar.
+- **`.env.example`**: `JWT_SECRET` con un marcador sin valor real; se agregan `NGINX_PORT`,
+  `PUBLIC_ORIGIN` y `API_INTERNAL_URL`.
+- **`stack.sh`**: crea `.env` si falta y regenera `JWT_SECRET` (`openssl rand -hex 32`) si está vacío,
+  si es el marcador o si es igual al de `.env.example`. Esto cubre el `.env` local actual, copiado
+  del paquete.
+- **Compose**: la API recibe `DATABASE_URL` apuntando al host `db`; el resto viene del `.env`.
+
+## 9. Contenedores y nginx
+
+- **API**: Dockerfile multietapa sobre `node:22-bookworm-slim` (argon2 usa binarios precompilados para
+  glibc; evita compilar en Alpine). Etapa de build: `npm ci` del workspace y `nest build`; etapa final:
+  dependencias de producción, `dist/` y `package.json`, usuario `node`. Contexto de build: la raíz
+  del repo (lockfile de workspaces).
+- **Web**: `output: 'standalone'` con `outputFileTracingRoot` en la raíz; la imagen copia
+  `.next/standalone`, `.next/static` y `public`, y arranca `apps/web/server.js` en el puerto 3001.
+- **nginx**: `services/nginx/nginx.conf`, escucha en `NGINX_PORT` (por defecto 80, URL
+  `http://localhost`). `/` → `web:3001`; `/api/` → `api:3000/` sin el prefijo. `server_tokens off`;
+  cabeceras `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, y una CSP
+  `default-src 'self'` que permite los scripts y estilos en línea que genera Next.js. Pasa
+  `X-Request-Id` y `X-Forwarded-*`.
+- **Puertos 3000 y 3001**: se publican para revisar con Postman o curl. El navegador usa nginx; una
+  escritura hecha desde `http://localhost:3001` falla la verificación de `Origin`, lo que es
+  correcto.
+- **Healthchecks**: db con `pg_isready` (entregado), api con `/health`, web con su puerto; nginx
+  depende de web y api sanos.
+
+## 10. Pruebas
+
+- **Decisión**: Jest en ambos workspaces.
+  - API, unitarias: reglas de carga (cada regla con su fila de ejemplo), servicio de carga contra el
+    `data/productos.csv` real (5/17/109/11 y segunda ejecución sin inserciones, con repositorio en
+    memoria), servicios de productos y auth, guards, mappers y formato de fechas.
+  - API, e2e con supertest: app de Nest con repositorios sustituidos; comprueba 401, 403, 400, 404,
+    409, 500 con `requestId` y que los campos de auditoría se ignoran.
+  - Web: funciones de `lib/` (verificación de `Origin`, opciones de cookie, lista de rutas
+    permitidas del proxy).
+- **Comando**: `npm test` en la raíz ejecuta las pruebas de los dos workspaces.
+- **Alternativas**: e2e contra PostgreSQL real (más fiel, pero exige base de pruebas y más tiempo).
+
+## 11. Plan de contingencia
+
+- Si no hay tiempo para nginx y la web en contenedores, `stack.sh up` levanta solo `db`, aplica las
+  migraciones y ejecuta la carga, y el README indica cómo correr API y web en local.
