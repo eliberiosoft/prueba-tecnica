@@ -71,6 +71,16 @@ export function parseProductListQuery(params: RawSearchParams): ProductListQuery
   };
 }
 
+export function withoutUnknownCategory(
+  query: ProductListQuery,
+  knownCategoryCodes: readonly string[],
+): ProductListQuery | null {
+  if (!query.categoryCode || knownCategoryCodes.includes(query.categoryCode)) {
+    return null;
+  }
+  return { ...query, categoryCode: '', subCategoryCode: '' };
+}
+
 export function hasActiveFilters({
   search,
   categoryCode,

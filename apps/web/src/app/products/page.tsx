@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ActionNotice } from '@/components/products/action-notice';
 import { ProductFilters } from '@/components/products/product-filters';
 import { ProductResults } from '@/components/products/product-results';
@@ -10,6 +11,7 @@ import { ROUTES } from '@/lib/paths';
 import {
   parseProductListQuery,
   productListHref,
+  withoutUnknownCategory,
   type RawSearchParams,
 } from '@/lib/product-list-query';
 import { requireSession } from '@/lib/server-session';
@@ -25,8 +27,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const canManage = canManageProducts(session.role);
   const query = parseProductListQuery(params);
   const categories = await getCategories();
-  const knownCategory = categories.some((category) => category.code === query.categoryCode);
-  const subcategories = knownCategory ? await getSubcategories(query.categoryCode) : [];
+  const correctedQuery = withoutUnknownCategory(
+    query,
+    categories.map((category) => category.code),
+  );
+  if (correctedQuery) {
+    redirect(productListHref(correctedQuery));
+  }
+  const subcategories = query.categoryCode ? await getSubcategories(query.categoryCode) : [];
 
   return (
     <main className={PAGE_CONTAINER}>

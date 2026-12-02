@@ -9,6 +9,7 @@ import {
   productApiSearchParams,
   productListHref,
   SEARCH_MAX_LENGTH,
+  withoutUnknownCategory,
   type ProductListQuery,
 } from './product-list-query';
 
@@ -148,5 +149,33 @@ describe('productApiSearchParams', () => {
         subCategoryCode: 'BEB-ENE',
       }).toString(),
     ).toBe('page=1&pageSize=20&search=7501&categoryCode=BEB&subCategoryCode=BEB-ENE');
+  });
+});
+
+describe('withoutUnknownCategory', () => {
+  const KNOWN = ['BEB', 'LAC'];
+
+  it('quita la categoría y la subcategoría que no existen, conservando el resto', () => {
+    const query = {
+      ...DEFAULT_QUERY,
+      search: 'agua',
+      categoryCode: 'XYZ',
+      subCategoryCode: 'XYZ-A',
+      pageSize: 50 as const,
+    };
+
+    expect(withoutUnknownCategory(query, KNOWN)).toEqual({
+      ...query,
+      categoryCode: '',
+      subCategoryCode: '',
+    });
+  });
+
+  it('no cambia nada si la categoría existe', () => {
+    expect(withoutUnknownCategory({ ...DEFAULT_QUERY, categoryCode: 'BEB' }, KNOWN)).toBeNull();
+  });
+
+  it('no cambia nada si no hay categoría', () => {
+    expect(withoutUnknownCategory(DEFAULT_QUERY, KNOWN)).toBeNull();
   });
 });
