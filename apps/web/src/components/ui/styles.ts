@@ -4,7 +4,7 @@ export const PAGE_TITLE = 'text-2xl font-semibold tracking-tight text-gray-900';
 
 export const PAGE_HEADER = 'mb-6 flex flex-wrap items-center justify-between gap-3';
 
-const FOCUS_RING =
+export const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
 const BUTTON_BASE = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${FOCUS_RING}`;
@@ -17,6 +17,8 @@ export const BUTTON = {
 } as const;
 
 const ACTION_LINK_BASE = `rounded-sm text-sm font-medium underline-offset-4 hover:underline ${FOCUS_RING}`;
+
+export const MENU_ITEM = `w-full rounded-sm px-3 py-2 text-left text-sm font-medium text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`;
 
 export const ACTION_LINK = {
   default: `${ACTION_LINK_BASE} text-indigo-700 hover:text-indigo-900`,
