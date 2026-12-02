@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LogoutButton } from '@/components/auth/logout-button';
+import { UserMenu } from '@/components/auth/user-menu';
 import { ROUTES } from '@/lib/paths';
 import type { SessionUser } from '@/lib/types';
 
@@ -13,15 +13,7 @@ export function SessionHeader({ user }: { user: SessionUser }) {
         >
           Catálogo de Productos UPC
         </Link>
-        <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
-          <span>
-            {user.username} ·{' '}
-            <strong className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-              {user.role}
-            </strong>
-          </span>
-          <LogoutButton />
-        </div>
+        <UserMenu user={user} />
       </div>
     </header>
   );
