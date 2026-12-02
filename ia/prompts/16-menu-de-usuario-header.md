@@ -48,3 +48,25 @@ realiza la prueba con navegador orka
   «Cerrar sesión».
 - Escape cierra el menú y devuelve el foco al avatar; un clic fuera lo cierra.
 - «Cerrar sesión» redirige a `/login` y elimina la cookie `session`. Sin errores en la consola.
+
+## Prompt (revisiones)
+
+```text
+corre /impeccable polish, /code-review y /security-review. sobre el PR #2
+```
+
+## Resumen (revisiones)
+
+- `/impeccable polish` (modo Operate, sin rediseñar): el menú se cierra cuando el foco sale con el
+  teclado, hover en el avatar, el correo largo hace salto de línea y el panel queda por encima del
+  encabezado fijo de la tabla (`z-20`). Probado en Orca a 390 px y en escritorio.
+- `/code-review`: se corrigió que pulsar dentro del panel lo cerrara (y en Safari se tragara el
+  clic en «Cerrar sesión»): el foco solo cierra el menú si pasa a otro elemento fuera, el panel es
+  enfocable (`tabIndex={-1}`) y Escape actúa dentro del menú. Iniciales y nombre sin quedar vacíos
+  y sin partir caracteres fuera del plano básico. `MENU_ITEM` y `FOCUS_RING` en `ui/styles`.
+- `/security-review`: sin hallazgos. A sugerencia suya, el header pasa al componente cliente solo
+  `username` y `role`.
+- Pendiente fuera de alcance: `LogoutButton` redirige al login aunque el cierre de sesión falle
+  (código anterior al PR). El formato de commit usa `(#1)` porque el issue no tiene HU.
+- Verificado en Orca: clic en el texto del panel, Escape, Enter, Tab, clic fuera y «Cerrar sesión»
+  con el ratón tras abrir con el teclado. 116 pruebas, ESLint, Prettier, `tsc` y build en verde.
