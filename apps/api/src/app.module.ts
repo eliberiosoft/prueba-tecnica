@@ -7,9 +7,10 @@ import { RequestIdMiddleware } from './common/request-id/request-id.middleware';
 import { createValidationPipe } from './common/validation/validation-pipe';
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
-  imports: [AppConfigModule, DatabaseModule, AuthModule, CategoriesModule],
+  imports: [AppConfigModule, DatabaseModule, AuthModule, CategoriesModule, ProductsModule],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

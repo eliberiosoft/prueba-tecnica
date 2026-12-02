@@ -189,7 +189,7 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
   `GET /categories` y `GET /categories/:categoryCode/subcategories` (404 si la categoría no
   existe), ordenados por código. Pruebas del servicio y del mapper.
   Commit: `feat(categories): consultar categorías y subcategorías (HU-02)`
-- [ ] T016 [US3] Consulta de productos: `apps/api/src/products/products.repository.ts` (paginado,
+- [X] T016 [US3] Consulta de productos: `apps/api/src/products/products.repository.ts` (paginado,
   orden `updated_date DESC, id DESC`), `dto/product-response.dto.ts`, `dto/product-page.dto.ts`,
   `dto/product-query.dto.ts` (`page` ≥ 1 por defecto 1; `pageSize` 1–100 por defecto 20),
   `product.mapper.ts` (fechas sin milisegundos), `products.service.ts`, `products.controller.ts`
