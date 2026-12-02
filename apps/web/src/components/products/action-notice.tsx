@@ -1,17 +1,22 @@
-const NOTICES: Record<string, string> = {
+const NOTICES = {
   creado: 'Producto creado correctamente.',
   actualizado: 'Producto actualizado correctamente.',
   eliminado: 'Producto eliminado correctamente.',
-};
+} as const;
+
+export type NoticeKey = keyof typeof NOTICES;
+
+export function isNoticeKey(value: string): value is NoticeKey {
+  return Object.hasOwn(NOTICES, value);
+}
 
 export function ActionNotice({ notice }: { notice: string | undefined }) {
-  const message = notice ? NOTICES[notice] : undefined;
-  if (!message) {
+  if (notice === undefined || !isNoticeKey(notice)) {
     return null;
   }
   return (
     <p className="alert alert-success" role="status">
-      {message}
+      {NOTICES[notice]}
     </p>
   );
 }
