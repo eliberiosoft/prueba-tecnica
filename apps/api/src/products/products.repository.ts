@@ -1,9 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, QueryFailedError, Repository } from 'typeorm';
+import { UpcAlreadyExistsError } from './errors/upc-already-exists.error';
 import { Product } from './product.entity';
-
-export const UPC_TAKEN_MESSAGE = 'El código UPC ya existe';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -45,7 +44,7 @@ export class ProductsRepository {
     try {
       return await this.products.save(product);
     } catch (error: unknown) {
-      throw isUniqueViolation(error) ? new ConflictException(UPC_TAKEN_MESSAGE) : error;
+      throw isUniqueViolation(error) ? new UpcAlreadyExistsError() : error;
     }
   }
 }

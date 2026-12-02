@@ -237,7 +237,11 @@ describe('API (e2e)', () => {
       });
 
       expect(response.status).toBe(409);
-      expect(response.body).toMatchObject({ message: 'El código UPC ya existe' });
+      expect(response.body).toEqual({
+        statusCode: 409,
+        message: 'El código UPC ya existe',
+        requestId: expect.any(String) as string,
+      });
     });
 
     it.each(['get', 'put', 'delete'] as const)(

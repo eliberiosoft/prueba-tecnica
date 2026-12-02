@@ -1,13 +1,14 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { JwtPayload } from '../auth/jwt-payload';
 import { CategoriesService } from '../categories/categories.service';
 import type { ProductInputDto } from './dto/product-input.dto';
 import type { ProductPageDto } from './dto/product-page.dto';
 import type { ProductQueryDto } from './dto/product-query.dto';
 import type { ProductResponseDto } from './dto/product-response.dto';
+import { UpcAlreadyExistsError } from './errors/upc-already-exists.error';
 import { toProductResponse } from './product.mapper';
 import { Product } from './product.entity';
-import { ProductsRepository, UPC_TAKEN_MESSAGE } from './products.repository';
+import { ProductsRepository } from './products.repository';
 
 export const PRODUCT_NOT_FOUND_MESSAGE = 'El producto no existe';
 
@@ -60,7 +61,7 @@ export class ProductsService {
       input.subCategoryCode,
     );
     if (await this.repository.upcCodeIsTaken(input.upcCode, product.id)) {
-      throw new ConflictException(UPC_TAKEN_MESSAGE);
+      throw new UpcAlreadyExistsError();
     }
     Object.assign(product, {
       upcCode: input.upcCode,

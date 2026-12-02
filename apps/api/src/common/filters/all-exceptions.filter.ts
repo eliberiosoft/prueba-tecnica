@@ -7,6 +7,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { UpcAlreadyExistsError } from '../../products/errors/upc-already-exists.error';
+import { DomainError } from '../errors/domain-error';
 import { requestIdOf } from '../request-id/request-id.middleware';
 import type { FieldError } from '../validation/validation-pipe';
 
@@ -14,6 +16,12 @@ export const UNEXPECTED_ERROR_MESSAGE = 'Ocurrió un error inesperado';
 export const ROUTE_NOT_FOUND_MESSAGE = 'La ruta no existe';
 
 const FRAMEWORK_ROUTE_NOT_FOUND = /^Cannot [A-Z]+ /;
+
+type DomainErrorType = abstract new (...args: never[]) => DomainError;
+
+const DOMAIN_ERROR_STATUSES: ReadonlyMap<DomainErrorType, HttpStatus> = new Map([
+  [UpcAlreadyExistsError, HttpStatus.CONFLICT],
+]);
 
 export interface ErrorResponseBody {
   statusCode: number;
@@ -37,6 +45,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private toBody(exception: unknown, requestId: string, request: Request): ErrorResponseBody {
     if (exception instanceof HttpException) {
       return { ...describeHttpException(exception), requestId };
+    }
+    const domainError = describeDomainError(exception);
+    if (domainError) {
+      return { ...domainError, requestId };
     }
     this.logger.error(
       `[${requestId}] ${request.method} ${request.url}`,
@@ -66,6 +78,14 @@ function describeHttpException(exception: HttpException): Omit<ErrorResponseBody
     message: translateFrameworkMessage(typeof message === 'string' ? message : exception.message),
     ...(errors.length > 0 ? { errors } : {}),
   };
+}
+
+function describeDomainError(exception: unknown): Omit<ErrorResponseBody, 'requestId'> | null {
+  if (!(exception instanceof DomainError)) {
+    return null;
+  }
+  const mapped = [...DOMAIN_ERROR_STATUSES].find(([type]) => exception instanceof type);
+  return mapped ? { statusCode: mapped[1], message: exception.message } : null;
 }
 
 function translateFrameworkMessage(message: string): string {

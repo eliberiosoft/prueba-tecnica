@@ -1,10 +1,11 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import type { JwtPayload } from '../auth/jwt-payload';
 import type { CategoriesService } from '../categories/categories.service';
 import { SubCategory } from '../categories/subcategory.entity';
 import { invalidField } from '../common/validation/field-errors';
 import { Role } from '../users/role.enum';
 import type { ProductInputDto } from './dto/product-input.dto';
+import { UpcAlreadyExistsError } from './errors/upc-already-exists.error';
 import { InMemoryProductsRepository } from './in-memory-products.repository.fixture';
 import type { ProductsRepository } from './products.repository';
 import { PRODUCT_NOT_FOUND_MESSAGE, ProductsService } from './products.service';
@@ -80,7 +81,7 @@ describe('ProductsService', () => {
     it('responde 409 si el UPC ya existe', async () => {
       await expect(
         service.createProduct({ ...input, upcCode: '795106933306' }, admin),
-      ).rejects.toEqual(new ConflictException('El código UPC ya existe'));
+      ).rejects.toBeInstanceOf(UpcAlreadyExistsError);
     });
 
     it('responde 400 si la subcategoría no pertenece a la categoría', async () => {
@@ -113,8 +114,8 @@ describe('ProductsService', () => {
     it('responde 409 si toma el UPC de otro producto', async () => {
       await service.createProduct(input, admin);
 
-      await expect(service.updateProduct(1, input, admin)).rejects.toEqual(
-        new ConflictException('El código UPC ya existe'),
+      await expect(service.updateProduct(1, input, admin)).rejects.toBeInstanceOf(
+        UpcAlreadyExistsError,
       );
     });
 
