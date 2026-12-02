@@ -18,3 +18,7 @@
 
 | Fase | Propuesta de la IA | Decisión | Por qué |
 |---|---|---|---|
+| Especificación | Repetir la carga: volver a crear lo que "falta" (opción B) o procesar cada fila una sola vez (opción A) | Elegí la opción A y la modifiqué: la fila se identifica por una huella de su contenido crudo, no por el Id del CSV ni por el número de línea | La carga es una siembra: respeta las eliminaciones y ediciones del admin. El Id 50 se repite y la línea cambia si el archivo crece; con la huella, solo se procesan las filas nuevas. Para volver al estado original está `./scripts/stack.sh reset` |
+| Especificación | Id 50 repetido: cargar ambas filas con aviso | Acepté | Son productos distintos con el mismo Id de origen |
+| Especificación | No exigir el dígito verificador UPC en la API | Acepté | Igual que en la carga, donde solo genera aviso |
+| Tareas | Confirmación de borrado con `window.confirm` o con un diálogo propio | Elegí el diálogo propio con el elemento `<dialog>` nativo | Accesible y sin dependencias |
