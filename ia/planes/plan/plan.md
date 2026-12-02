@@ -15,9 +15,9 @@ fila (huella). Todo se levanta con `./scripts/stack.sh up`. Las decisiones técn
 
 ## Technical Context
 
-**Language/Version**: TypeScript ~6.0 (`strict`) sobre Node.js 22 LTS
+**Language/Version**: TypeScript `strict` sobre Node.js 22 LTS (~5.9 en la API, ~6.0 en la web)
 
-**Primary Dependencies**: API: NestJS 12, TypeORM 0.3 + `pg`, class-validator,
+**Primary Dependencies**: API: NestJS 11 (ver research §1), TypeORM 0.3 + `pg`, class-validator,
 class-transformer, `@nestjs/config`, `@nestjs/jwt`, argon2, csv-parse. Web: Next.js 16 (App Router,
 salida standalone), React 19, jose (solo para leer el payload en el servidor). ESLint 10 y Prettier 3
 en ambos.

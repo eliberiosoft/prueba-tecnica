@@ -4,14 +4,21 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
 
 ## 1. Versiones compatibles con Node 22
 
-- **Decisión**: Node 22 LTS; NestJS 12 (`@nestjs/core`, `@nestjs/jwt`, `@nestjs/config`,
-  `@nestjs/typeorm`, `@nestjs/testing`); TypeORM 0.3.x (0.3.31) con `pg` 8; class-validator 0.15 y
-  class-transformer 0.5; argon2 0.45; csv-parse 7; Next.js 16 con React 19; TypeScript ~6.0;
-  ESLint 10 con typescript-eslint; Prettier 3; Jest 30 con ts-jest 29; supertest 7.
+- **Decisión**: Node 22 LTS. API: NestJS 11 (`@nestjs/core`, `@nestjs/testing`, `@nestjs/typeorm` 11,
+  `@nestjs/jwt` 11, `@nestjs/config` 4) con TypeScript ~5.9; TypeORM 0.3.x (0.3.31) con `pg` 8;
+  class-validator 0.15 y class-transformer 0.5; argon2 0.45; csv-parse 7. Web: Next.js 16 con React 19
+  y TypeScript ~6.0. ESLint 10 con typescript-eslint; Prettier 3; Jest 30 con ts-jest 29;
+  supertest 7.
 - **Razón**: todas declaran soporte para Node 22. TypeScript 7 (última) queda fuera porque
-  typescript-eslint exige `<6.1.0` y ts-jest `<7`; Nest CLI fija `~6.0.2`.
-- **Alternativas**: TypeORM 1.x (la acepta `@nestjs/typeorm` 12, pero 0.3 es la línea con más
-  documentación y uso; no aporta nada que la prueba necesite). TypeScript 7 (rompe lint y pruebas).
+  typescript-eslint exige `<6.1.0` y ts-jest `<7`.
+- **Corrección durante la implementación (2026-12-01)**: el plan elegía NestJS 12, pero esa línea se
+  publica solo como ESM y Jest solo puede cargar ESM desde CommonJS a partir de Node 24.9. Con Node
+  22, las pruebas no podían importar `@nestjs/common`. La API usa la línea 11 (CommonJS), que sigue
+  vigente, y TypeScript 5.9, la versión que trae su CLI, para compilar y verificar tipos con el mismo
+  compilador.
+- **Alternativas**: NestJS 12 con Node 24 (contradice el PDF, que fija Node 20 o 22); transformar el
+  ESM de `node_modules` con Babel en Jest (frágil); TypeORM 1.x (0.3 tiene más documentación y uso);
+  TypeScript 7 (rompe lint y pruebas).
 
 ## 2. Middleware de Next.js 16
 
