@@ -14,3 +14,22 @@ Anota en la tabla de ia/README.md estas decisiones mías: la carga se procesa un
 
 - `ia/README.md`: cuatro decisiones del usuario en la tabla "Qué acepté, modifiqué y descarté".
 - T022 en `tasks.md` (y su copia): diálogo con `<dialog>` nativo.
+
+### Implementación (fases 1 y 2)
+
+- T001–T010 hechas, una por commit y marcadas en `tasks.md`.
+- Fase 1: workspace con Prettier, `apps/api` (NestJS, TypeScript strict, ESLint, Jest, configuración
+  validada al arrancar, TypeORM conectado al PostgreSQL de `services/`) y `apps/web` (Next.js 16
+  standalone, ESLint, Jest, `lib/config.ts` validado).
+- Fase 2: entidades y migración inicial con `CHECK` y `UNIQUE`; lector CSV con texto crudo y huella;
+  reglas por fila y entre filas como funciones puras, cada una probada con su fila del CSV; carga
+  transaccional como siembra por huella; comandos `npm run migration:run` y `npm run load` con
+  resumen.
+- Desviación del plan: NestJS 12 es solo ESM y Jest no lo carga en Node 22, así que la API usa
+  NestJS 11 (CommonJS) con TypeScript 5.9. Queda registrado en `research.md` §1.
+- `/simplify` con 4 revisores (reutilización, simplificación, eficiencia y altitud): 9 commits
+  `refactor(api)`. Omitidos: cambiar el type guard de csv-parse por `on_record`, volver privadas
+  funciones que usarán T011, T016 y T019, y juntar los conteos en una sola consulta SQL.
+- Verificación contra PostgreSQL: la primera carga da 5 categorías, 17 subcategorías, 109 productos
+  y 11 rechazadas de 120 filas; la segunda inserta 0.
+- `next dev` generó `apps/web/AGENTS.md` (aviso de Next.js 16); se versiona porque Next lo recrea.
