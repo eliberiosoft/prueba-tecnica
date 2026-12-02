@@ -9,11 +9,10 @@ import {
   sourceIdOf,
   warnRepeatedSourceIds,
 } from './file-rules';
+import { SOURCE_ID_MAX_LENGTH } from './columns';
 import { Reasons } from './reasons';
 import type { RowEvaluation } from './row-evaluation';
 import { evaluateRow } from './row-rules';
-
-const SOURCE_ID_MAX_LENGTH = 50;
 
 export function classifyFile(rows: readonly CsvRow[]): ClassifiedRow[] {
   const evaluated: EvaluatedRow[] = rows.map((row) => ({

@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { Product } from '../products/product.entity';
 import { ImportRowStatus } from './import-row-status.enum';
+import { SOURCE_ID_MAX_LENGTH } from './rules/columns';
 
 @Entity('import_rows')
 export class ImportRow {
@@ -24,7 +25,7 @@ export class ImportRow {
   @Column({ type: 'text' })
   raw!: string;
 
-  @Column({ name: 'source_id', type: 'varchar', length: 50, nullable: true })
+  @Column({ name: 'source_id', type: 'varchar', length: SOURCE_ID_MAX_LENGTH, nullable: true })
   sourceId!: string | null;
 
   @Column({ type: 'varchar', length: 20 })

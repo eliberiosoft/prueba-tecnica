@@ -1,5 +1,5 @@
 import { hasUtcDateFormat, parseUtcDate } from '../../common/dates/utc-date';
-import { EXPECTED_HEADER } from '../csv-reader';
+import { CSV_COLUMNS } from './columns';
 import { normalizeFields } from './normalize';
 import { Reasons } from './reasons';
 import type { CandidateProduct, RowEvaluation } from './row-evaluation';
@@ -26,9 +26,9 @@ interface DateCheck {
 }
 
 export function evaluateRow(fields: readonly string[]): RowEvaluation {
-  if (fields.length !== EXPECTED_HEADER.length) {
+  if (fields.length !== CSV_COLUMNS.length) {
     return {
-      rejections: [Reasons.wrongColumnCount(fields.length, EXPECTED_HEADER.length)],
+      rejections: [Reasons.wrongColumnCount(fields.length, CSV_COLUMNS.length)],
       warnings: [],
       normalizations: [],
       product: null,
@@ -50,8 +50,17 @@ export function categoryOfSubCategory(subCategoryCode: string): string {
 }
 
 function toRowValues(fields: readonly string[]): RowValues {
-  const [sourceId, description, upcCode, categoryCode, subCategoryCode, added, updated] = fields;
-  const [addedBy, modifiedBy] = fields.slice(EXPECTED_HEADER.indexOf('AddedBy'));
+  const [
+    sourceId,
+    description,
+    upcCode,
+    categoryCode,
+    subCategoryCode,
+    added,
+    updated,
+    addedBy,
+    modifiedBy,
+  ] = fields;
   return {
     sourceId,
     description,

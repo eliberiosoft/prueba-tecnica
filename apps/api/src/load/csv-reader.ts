@@ -1,16 +1,5 @@
 import { parse } from 'csv-parse/sync';
-
-export const EXPECTED_HEADER = [
-  'Id',
-  'UpcDescription',
-  'UpcCode',
-  'CategoryCode',
-  'SubCategoryCode',
-  'DateAdded',
-  'UpdatedDate',
-  'AddedBy',
-  'ModifiedBy',
-] as const;
+import { CSV_COLUMNS } from './rules/columns';
 
 export interface CsvRow {
   lineNumber: number;
@@ -69,9 +58,9 @@ function isParsedRecord(value: unknown): value is ParsedRecord {
 
 function assertExpectedHeader(header: string[]): void {
   const matches =
-    header.length === EXPECTED_HEADER.length &&
-    EXPECTED_HEADER.every((column, index) => header[index]?.trim() === column);
+    header.length === CSV_COLUMNS.length &&
+    CSV_COLUMNS.every((column, index) => header[index]?.trim() === column);
   if (!matches) {
-    throw new Error(`El encabezado del CSV debe ser: ${EXPECTED_HEADER.join(',')}`);
+    throw new Error(`El encabezado del CSV debe ser: ${CSV_COLUMNS.join(',')}`);
   }
 }

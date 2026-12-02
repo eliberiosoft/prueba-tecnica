@@ -1,7 +1,8 @@
-import { EXPECTED_HEADER, parseCsv } from './csv-reader';
+import { parseCsv } from './csv-reader';
+import { CSV_COLUMNS } from './rules/columns';
 import { readOfficialCsv } from './official-csv.fixture';
 
-const HEADER = EXPECTED_HEADER.join(',');
+const HEADER = CSV_COLUMNS.join(',');
 
 describe('parseCsv', () => {
   it('lee las 120 filas del CSV oficial sin el encabezado', () => {
@@ -20,7 +21,7 @@ describe('parseCsv', () => {
 
   it('conserva una fila con columnas de más en lugar de descartarla', () => {
     const rows = parseCsv(readOfficialCsv());
-    const extraColumns = rows.filter((row) => row.fields.length !== EXPECTED_HEADER.length);
+    const extraColumns = rows.filter((row) => row.fields.length !== CSV_COLUMNS.length);
 
     expect(extraColumns).toHaveLength(1);
     expect(extraColumns[0].fields).toHaveLength(10);
