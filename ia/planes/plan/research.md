@@ -101,6 +101,11 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
   listado del Front recorre todas las páginas con controles anterior/siguiente.
 - **Razón**: HU-02 pide ver "todos los productos"; con paginación siguen siendo accesibles todos,
   sin descargar el catálogo entero en cada vista.
+- **Filtros (2026-12-01)**: `search`, `categoryCode` y `subCategoryCode` opcionales (contrato en
+  contracts/api.md). `search` usa `ILIKE` parametrizado sobre descripción y UPC con `%`, `_` y `\`
+  escapados (escape por defecto de PostgreSQL; `src/database/like-pattern.ts`); los códigos se
+  comparan por igualdad tras pasarlos a mayúsculas. Los filtros se aplican antes de paginar y el
+  total los refleja. La web guarda el estado de la tabla en la URL.
 - **Edición**: solo `PUT /products/:id` (reemplazo completo) con `upcCode`, `categoryCode` y
   `subCategoryCode` obligatorios. El PDF acepta "PUT / PATCH"; un único método evita dos contratos.
 - **Campos ignorados**: `ValidationPipe` con `whitelist: true` y `transform: true` descarta campos no
@@ -114,7 +119,12 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
   `{ statusCode, message, errors?, requestId }`; cualquier otro error → 500 con
   "Ocurrió un error inesperado" y el `requestId`, y el detalle completo en el log.
 - **Unicidad**: el servicio comprueba el UPC antes de guardar; el repositorio traduce además la
-  violación de unicidad de PostgreSQL (`23505`) a 409, para la carrera entre dos admins.
+  violación de unicidad de PostgreSQL (`23505`), para la carrera entre dos admins.
+- **Errores de dominio (2026-12-01)**: el servicio y el repositorio lanzan `UpcAlreadyExistsError`
+  (extiende `DomainError`, sin dependencias de `@nestjs/common`) en lugar de una excepción HTTP. El
+  filtro global los traduce con un mapa explícito (`UpcAlreadyExistsError` → 409) y conserva el
+  formato con `requestId`; un `DomainError` sin entrada en el mapa responde 500 genérico y se
+  registra en el log. Así la capa de negocio no conoce HTTP.
 
 ## 8. Configuración y secretos
 
@@ -158,6 +168,9 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
     409, 500 con `requestId` y que los campos de auditoría se ignoran.
   - Web: funciones de `lib/` (verificación de `Origin`, opciones de cookie, lista de rutas
     permitidas del proxy).
+- **Ayudas de prueba fuera del build (2026-12-01)**: los fixtures de la API viven en
+  `apps/api/test/fixtures/`; `tsconfig.build.json` excluye `test/` y `**/*.spec.ts`, de modo que
+  `dist/` no contiene fixtures ni specs. El lint (`tsc` + ESLint) sigue verificando `test/`.
 - **Comando**: `npm test` en la raíz ejecuta las pruebas de los dos workspaces.
 - **Alternativas**: e2e contra PostgreSQL real (más fiel, pero exige base de pruebas y más tiempo).
 
