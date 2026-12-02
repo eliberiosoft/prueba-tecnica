@@ -12,7 +12,10 @@
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "stack:up": "./scripts/stack.sh up",
+    "stack:down": "./scripts/stack.sh down",
+    "stack:reset": "./scripts/stack.sh reset"
   },
   "devDependencies": {
     "prettier": "^3.10.1"
