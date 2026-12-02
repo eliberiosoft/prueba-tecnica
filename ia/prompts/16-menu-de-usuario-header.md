@@ -33,3 +33,18 @@ Respuestas del usuario a las preguntas:
 - Verificación: Prettier, ESLint, `tsc`, 113 pruebas y `next build` en verde; probado en el
   navegador contra la API local (apertura, Escape, clic fuera).
 - PR a `main` con `Refs #1`, sin merge, a la espera de revisión.
+
+## Prompt (prueba en Orca)
+
+```text
+realiza la prueba con navegador orka
+```
+
+## Resumen (prueba en Orca)
+
+- Web del worktree en `localhost:3002` contra la API local, abierta en el navegador embebido de
+  Orca.
+- Login con `admin@prueba.local`; el avatar «A» abre el menú con nombre, rol, correo y
+  «Cerrar sesión».
+- Escape cierra el menú y devuelve el foco al avatar; un clic fuera lo cierra.
+- «Cerrar sesión» redirige a `/login` y elimina la cookie `session`. Sin errores en la consola.
