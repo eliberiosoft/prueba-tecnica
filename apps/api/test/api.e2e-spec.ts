@@ -10,6 +10,8 @@ import { Category } from '../src/categories/category.entity';
 import { SubCategory } from '../src/categories/subcategory.entity';
 import { configureHttpApp } from '../src/common/http/configure-http-app';
 import { AppConfigModule } from '../src/config/config.module';
+import type { ProductPageDto } from '../src/products/dto/product-page.dto';
+import { SEARCH_MAX_LENGTH } from '../src/products/dto/product-query.dto';
 import { Product } from '../src/products/product.entity';
 import { type ProductSlice, ProductsRepository } from '../src/products/products.repository';
 import { PasswordHasher } from '../src/users/password-hasher.service';
@@ -17,6 +19,7 @@ import { Role } from '../src/users/role.enum';
 import { User } from '../src/users/user.entity';
 import { UsersRepository } from '../src/users/users.repository';
 import { InMemoryProductsRepository } from './fixtures/in-memory-products.repository.fixture';
+import { buildProduct } from './fixtures/product.fixture';
 
 const INVALID_CREDENTIALS = 'Usuario o contraseña incorrectos';
 const newProduct = {
@@ -203,6 +206,61 @@ describe('API (e2e)', () => {
       const response = await asManager(call).send(newProduct);
 
       expect(response.status).toBe(403);
+    });
+  });
+
+  describe('listado con búsqueda y filtros', () => {
+    const milk = Object.assign(new SubCategory(), { code: 'LAC-LEC', categoryCode: 'LAC' });
+    const extraProducts = [
+      buildProduct({
+        id: 101,
+        upcCode: '750100000101',
+        upcDescription: 'Leche Entera 1L',
+        subCategoryCode: milk.code,
+        subCategory: milk,
+      }),
+      buildProduct({ id: 102, upcCode: '750100000102', upcDescription: 'Galletas 50% Avena' }),
+    ];
+
+    beforeAll(() => extraProducts.forEach((product) => products.products.set(product.id, product)));
+    afterAll(() => extraProducts.forEach((product) => products.products.delete(product.id)));
+
+    const list = (query: Record<string, string>): request.Test =>
+      asManager(request(server()).get('/products').query(query));
+    const upcsOf = (response: request.Response): string[] =>
+      (response.body as ProductPageDto).items.map((item) => item.upcCode);
+
+    it('busca por texto en la descripción o en el UPC', async () => {
+      const byDescription = await list({ search: 'leche' });
+      const byUpc = await list({ search: '0693' });
+
+      expect(byDescription.status).toBe(200);
+      expect(upcsOf(byDescription)).toEqual(['750100000101']);
+      expect(upcsOf(byUpc)).toEqual(['795106933306']);
+    });
+
+    it('normaliza la categoría a mayúsculas y cuenta el total con el filtro', async () => {
+      const response = await list({ categoryCode: 'lac' });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ page: 1, pageSize: 20, total: 1 });
+      expect(upcsOf(response)).toEqual(['750100000101']);
+    });
+
+    it('busca el % como un carácter y no como comodín', async () => {
+      const response = await list({ search: '%' });
+
+      expect(response.body).toMatchObject({ total: 1 });
+      expect(upcsOf(response)).toEqual(['750100000102']);
+    });
+
+    it('responde 400 en español si la búsqueda supera el máximo', async () => {
+      const response = await list({ search: 'a'.repeat(SEARCH_MAX_LENGTH + 1) });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({
+        errors: [{ field: 'search', message: 'search no puede superar 100 caracteres' }],
+      });
     });
   });
 
