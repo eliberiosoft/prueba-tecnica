@@ -1,5 +1,5 @@
+import { OFFICIAL_CSV_EXPECTED, parseOfficialCsv } from '../../test/fixtures/official-csv.fixture';
 import { fingerprintRows } from './fingerprint';
-import { OFFICIAL_CSV_EXPECTED, parseOfficialCsv } from './official-csv.fixture';
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 

@@ -2,10 +2,9 @@ import { redirect } from 'next/navigation';
 import { getWebConfig } from './config';
 import { HTTP_STATUS } from './http';
 import { ROUTES } from './paths';
+import { productApiSearchParams, type ProductListQuery } from './product-list-query';
 import { readSessionToken } from './server-session';
 import type { Category, ProductPage, ProductResponse, Subcategory } from './types';
-
-export const PRODUCTS_PAGE_SIZE = 20;
 
 const UNEXPECTED_API_ERROR = 'La API respondió con un error inesperado';
 const MISSING_PRODUCT_STATUSES: readonly number[] = [HTTP_STATUS.badRequest, HTTP_STATUS.notFound];
@@ -32,9 +31,8 @@ async function readJson<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function getProductsPage(page: number): Promise<ProductPage> {
-  const query = new URLSearchParams({ page: String(page), pageSize: String(PRODUCTS_PAGE_SIZE) });
-  return readJson<ProductPage>(await apiGet(`/products?${query}`));
+export async function getProductsPage(query: ProductListQuery): Promise<ProductPage> {
+  return readJson<ProductPage>(await apiGet(`/products?${productApiSearchParams(query)}`));
 }
 
 export async function findProduct(id: string): Promise<ProductResponse | null> {

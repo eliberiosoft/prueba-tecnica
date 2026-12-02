@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { type CsvRow, parseCsv } from './csv-reader';
-import { ImportRowStatus } from './import-row-status.enum';
-import type { CatalogCounts, StatusCounts } from './load-summary';
-import { sourceIdOf } from './rules/file-rules';
+import { type CsvRow, parseCsv } from '../../src/load/csv-reader';
+import { ImportRowStatus } from '../../src/load/import-row-status.enum';
+import type { CatalogCounts, StatusCounts } from '../../src/load/load-summary';
+import { sourceIdOf } from '../../src/load/rules/file-rules';
 
 const OFFICIAL_CSV_PATH = resolve(__dirname, '../../../../data/productos.csv');
 

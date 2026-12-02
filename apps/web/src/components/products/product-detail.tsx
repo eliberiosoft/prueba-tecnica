@@ -20,13 +20,17 @@ function detailRows(product: ProductResponse): [string, string][] {
 
 export function ProductDetail({ product }: { product: ProductResponse }) {
   return (
-    <dl className="detail">
-      {detailRows(product).map(([label, value]) => (
-        <div key={label} className="detail-row">
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
+      <dl className="divide-y divide-gray-200">
+        {detailRows(product).map(([label, value]) => (
+          <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-3 sm:gap-4 sm:px-6">
+            <dt className="text-sm font-medium text-gray-600">{label}</dt>
+            <dd className="text-sm break-words text-gray-900 tabular-nums sm:col-span-2">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { isValidElement } from 'react';
+import { ALERT } from '@/components/ui/styles';
 import { ActionNotice, isNoticeKey } from './action-notice';
 
 interface NoticeProps {
@@ -19,7 +20,7 @@ describe('ActionNotice', () => {
   ])('muestra el mensaje de %s con role="status"', (notice, message) => {
     expect(render(notice)).toEqual({
       role: 'status',
-      className: 'alert alert-success',
+      className: `mb-4 ${ALERT.success}`,
       children: message,
     });
   });

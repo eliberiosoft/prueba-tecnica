@@ -1,6 +1,9 @@
+import {
+  OFFICIAL_CSV_EXPECTED,
+  parseOfficialCsv,
+} from '../../../test/fixtures/official-csv.fixture';
 import { ImportRowStatus } from '../import-row-status.enum';
 import { countByStatus } from '../load-summary';
-import { OFFICIAL_CSV_EXPECTED, parseOfficialCsv } from '../official-csv.fixture';
 import { deriveCatalogStructure } from './catalog-structure';
 import { type ClassifiedRow, productsOf } from './classified-row';
 import { classifyFile, rejectUpcsInCatalog } from './row-classifier';

@@ -41,7 +41,18 @@ Cuerpo: `{ "username": "admin@prueba.local", "password": "Admin123!" }`
 
 ### `GET /products` (admin, manager)
 
-Query: `page` (entero ≥ 1, por defecto 1), `pageSize` (1–100, por defecto 20).
+Query (todos opcionales):
+
+| Parámetro | Reglas |
+|---|---|
+| `search` | Se recortan los espacios; máximo 100 caracteres; busca sin distinguir mayúsculas en la descripción o el UPC. `%`, `_` y `\` se buscan literalmente. Vacío equivale a sin filtro |
+| `categoryCode` | Se recorta y pasa a mayúsculas; igualdad con la categoría del producto |
+| `subCategoryCode` | Se recorta y pasa a mayúsculas; igualdad con la subcategoría del producto |
+| `page` | Entero ≥ 1, por defecto 1 |
+| `pageSize` | Entero 1–100, por defecto 20 |
+
+Los filtros se aplican antes de paginar y `total` refleja los filtros. Un `search` de más de 100
+caracteres responde 400 con `errors: [{ "field": "search", ... }]`.
 
 200:
 

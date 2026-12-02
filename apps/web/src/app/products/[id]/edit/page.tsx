@@ -1,4 +1,5 @@
 import { ProductForm } from '@/components/products/product-form';
+import { PAGE_CONTAINER, PAGE_TITLE } from '@/components/ui/styles';
 import { ProductNotFound } from '@/components/products/product-not-found';
 import { findProduct, getCategories, getSubcategories } from '@/lib/api-server';
 import { requireProductManager } from '@/lib/server-session';
@@ -30,8 +31,8 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
   ]);
 
   return (
-    <main>
-      <h1>Editar producto</h1>
+    <main className={PAGE_CONTAINER}>
+      <h1 className={`mb-6 ${PAGE_TITLE}`}>Editar producto</h1>
       <ProductForm
         productId={product.id}
         initialValues={toProductInput(product)}

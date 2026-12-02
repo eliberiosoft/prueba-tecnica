@@ -5,6 +5,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { ValidationError } from 'class-validator';
+import { UpcAlreadyExistsError } from '../../products/errors/upc-already-exists.error';
+import { DomainError } from '../errors/domain-error';
 import { INVALID_DATA_MESSAGE, toValidationException } from '../validation/validation-pipe';
 import {
   AllExceptionsFilter,
@@ -14,6 +16,12 @@ import {
 } from './all-exceptions.filter';
 
 const REQUEST_ID = 'abc12345-request';
+
+class UnmappedDomainError extends DomainError {
+  constructor() {
+    super('Regla interna sin traducción HTTP');
+  }
+}
 
 function respond(exception: unknown): ErrorResponseBody {
   let sent: ErrorResponseBody | undefined;
@@ -76,6 +84,26 @@ describe('AllExceptionsFilter', () => {
     expect(respond(new NotFoundException('Cannot GET /nada')).message).toBe(
       ROUTE_NOT_FOUND_MESSAGE,
     );
+  });
+
+  it('traduce el UPC duplicado a 409 con su mensaje y el requestId', () => {
+    expect(respond(new UpcAlreadyExistsError())).toEqual({
+      statusCode: 409,
+      message: 'El código UPC ya existe',
+      requestId: REQUEST_ID,
+    });
+    expect(loggedErrors).toHaveLength(0);
+  });
+
+  it('trata un error de dominio sin traducción como inesperado y no expone su mensaje', () => {
+    const body = respond(new UnmappedDomainError());
+
+    expect(body).toEqual({
+      statusCode: 500,
+      message: UNEXPECTED_ERROR_MESSAGE,
+      requestId: REQUEST_ID,
+    });
+    expect(loggedErrors).toHaveLength(1);
   });
 
   it('oculta el detalle de un error inesperado y lo deja solo en el log con el requestId', () => {

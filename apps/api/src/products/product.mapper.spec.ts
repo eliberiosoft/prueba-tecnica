@@ -1,4 +1,4 @@
-import { buildProduct } from './product.fixture';
+import { buildProduct } from '../../test/fixtures/product.fixture';
 import { toProductResponse } from './product.mapper';
 
 describe('toProductResponse', () => {

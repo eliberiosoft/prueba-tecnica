@@ -103,7 +103,7 @@ formato `YYYY-MM-DDTHH:mm:ssZ`. Los errores responden `{ statusCode, message, er
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
 | POST | `/auth/login` | público | Recibe `{ username, password }` y devuelve `{ accessToken }` (JWT HS256, 1 h) |
-| GET | `/products?page=1&pageSize=20` | admin, manager | Listado paginado `{ items, page, pageSize, total }` |
+| GET | `/products?search=&categoryCode=&subCategoryCode=&page=1&pageSize=20` | admin, manager | Listado paginado `{ items, page, pageSize, total }`; `search` busca en descripción o UPC (máx. 100 caracteres), los códigos se normalizan a mayúsculas y `total` refleja los filtros |
 | GET | `/products/:id` | admin, manager | Detalle de un producto |
 | POST | `/products` | admin | Crea un producto `{ upcCode, upcDescription?, categoryCode, subCategoryCode }` |
 | PUT | `/products/:id` | admin | Reemplaza un producto (mismos campos) |

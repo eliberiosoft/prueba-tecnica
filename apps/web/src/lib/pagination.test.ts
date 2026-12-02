@@ -1,4 +1,4 @@
-import { countPages, parsePage } from './pagination';
+import { countPages, pageRange, parsePage } from './pagination';
 
 describe('parsePage', () => {
   it('lee un número de página válido', () => {
@@ -21,5 +21,19 @@ describe('countPages', () => {
 
   it('devuelve al menos una página sin productos', () => {
     expect(countPages(0, 20)).toBe(1);
+  });
+});
+
+describe('pageRange', () => {
+  it('calcula el rango de la primera página', () => {
+    expect(pageRange(1, 20, 109)).toEqual({ first: 1, last: 20 });
+  });
+
+  it('recorta el rango en la última página', () => {
+    expect(pageRange(6, 20, 109)).toEqual({ first: 101, last: 109 });
+  });
+
+  it('devuelve cero sin productos', () => {
+    expect(pageRange(1, 20, 0)).toEqual({ first: 0, last: 0 });
   });
 });

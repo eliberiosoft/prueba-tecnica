@@ -1,9 +1,13 @@
-import type { NewUser } from '../users/user-seeder.service';
-import type { ImportRowStatus } from './import-row-status.enum';
-import { type CatalogCounts, countByStatus, type StatusCounts } from './load-summary';
-import { type ImportRowRecord, LoadRepository, type LoadTransaction } from './load.repository';
-import type { CatalogStructure } from './rules/catalog-structure';
-import type { CandidateProduct } from './rules/row-evaluation';
+import type { NewUser } from '../../src/users/user-seeder.service';
+import type { ImportRowStatus } from '../../src/load/import-row-status.enum';
+import { type CatalogCounts, countByStatus, type StatusCounts } from '../../src/load/load-summary';
+import {
+  type ImportRowRecord,
+  LoadRepository,
+  type LoadTransaction,
+} from '../../src/load/load.repository';
+import type { CatalogStructure } from '../../src/load/rules/catalog-structure';
+import type { CandidateProduct } from '../../src/load/rules/row-evaluation';
 
 export interface StoredProduct extends Omit<CandidateProduct, 'categoryCode' | 'sourceId'> {
   id: number;

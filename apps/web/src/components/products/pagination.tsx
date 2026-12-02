@@ -1,45 +1,61 @@
 import Link from 'next/link';
-import { countPages } from '@/lib/pagination';
-import { ROUTES } from '@/lib/paths';
+import { PageSizeSelect } from '@/components/products/page-size-select';
+import { BUTTON } from '@/components/ui/styles';
+import { countPages, pageRange } from '@/lib/pagination';
+import { productListHref, type ProductListQuery } from '@/lib/product-list-query';
 
 interface PaginationProps {
-  page: number;
-  pageSize: number;
+  query: ProductListQuery;
   total: number;
 }
 
-function pageHref(page: number): string {
-  return `${ROUTES.products}?page=${page}`;
+interface PageLinkProps {
+  query: ProductListQuery;
+  page: number;
+  enabled: boolean;
+  label: string;
 }
 
-export function Pagination({ page, pageSize, total }: PaginationProps) {
+function PageLink({ query, page, enabled, label }: PageLinkProps) {
+  if (!enabled) {
+    return (
+      <span className={BUTTON.secondary} aria-disabled="true">
+        {label}
+      </span>
+    );
+  }
+  return (
+    <Link className={BUTTON.secondary} href={productListHref({ ...query, page })} scroll={false}>
+      {label}
+    </Link>
+  );
+}
+
+export function Pagination({ query, total }: PaginationProps) {
+  const { page, pageSize } = query;
   const pages = countPages(total, pageSize);
-  const hasPrevious = page > 1;
-  const hasNext = page < pages;
+  const { first, last } = pageRange(page, pageSize, total);
 
   return (
-    <nav className="pagination" aria-label="Paginación">
-      <span className="muted">
-        Página {page} de {pages} · {total} productos
-      </span>
-      {hasPrevious ? (
-        <Link className="button" href={pageHref(page - 1)}>
-          Anterior
-        </Link>
-      ) : (
-        <span className="button" aria-disabled="true">
-          Anterior
+    <nav
+      className="flex flex-col gap-3 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+      aria-label="Paginación"
+    >
+      <p className="text-sm text-gray-700 tabular-nums">
+        Mostrando <span className="font-semibold">{first}</span>–
+        <span className="font-semibold">{last}</span> de{' '}
+        <span className="font-semibold">{total}</span> productos
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <PageSizeSelect query={query} />
+        <span className="text-sm text-gray-600 tabular-nums">
+          Página {page} de {pages}
         </span>
-      )}
-      {hasNext ? (
-        <Link className="button" href={pageHref(page + 1)}>
-          Siguiente
-        </Link>
-      ) : (
-        <span className="button" aria-disabled="true">
-          Siguiente
-        </span>
-      )}
+        <div className="flex gap-2">
+          <PageLink query={query} page={page - 1} enabled={page > 1} label="Anterior" />
+          <PageLink query={query} page={page + 1} enabled={page < pages} label="Siguiente" />
+        </div>
+      </div>
     </nav>
   );
 }

@@ -14,7 +14,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="es">
-      <body>
+      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased">
         {session && <SessionHeader user={session} />}
         {children}
       </body>

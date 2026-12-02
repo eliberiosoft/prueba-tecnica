@@ -1,7 +1,7 @@
 import { ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { contextFor } from '../../test/fixtures/guards.fixture';
 import { Role } from '../users/role.enum';
-import { contextFor } from './guards.fixture';
 import { FORBIDDEN_MESSAGE, RolesGuard } from './roles.guard';
 
 function userWith(role: Role): { user: { sub: number; username: string; role: Role } } {

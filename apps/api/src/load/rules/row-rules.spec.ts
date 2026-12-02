@@ -1,4 +1,4 @@
-import { officialFieldsById } from '../official-csv.fixture';
+import { officialFieldsById } from '../../../test/fixtures/official-csv.fixture';
 import { evaluateRow } from './row-rules';
 
 function evaluateOfficial(sourceId: string): ReturnType<typeof evaluateRow> {

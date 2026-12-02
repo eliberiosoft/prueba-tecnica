@@ -1,9 +1,9 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
-import { Role } from '../users/role.enum';
-import type { AuthenticatedRequest } from './authenticated-request';
-import { Public } from './decorators/public.decorator';
-import { Roles } from './decorators/roles.decorator';
+import type { AuthenticatedRequest } from '../../src/auth/authenticated-request';
+import { Public } from '../../src/auth/decorators/public.decorator';
+import { Roles } from '../../src/auth/decorators/roles.decorator';
+import { Role } from '../../src/users/role.enum';
 
 class GuardedController {}
 
