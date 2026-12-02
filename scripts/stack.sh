@@ -14,7 +14,8 @@ POLL_INTERVAL_SECONDS=2
 FAILURE_LOG_LINES=50
 
 SERVICES=(db api web nginx)
-DEFAULT_HTTP_PORT=80
+NGINX_DEFAULT_PORT=8088
+HTTP_STANDARD_PORT=80
 API_URL="http://localhost:3000"
 
 usage() {
@@ -109,8 +110,8 @@ run_load() {
 
 app_url() {
   local port="${NGINX_PORT:-$(read_env_value NGINX_PORT "$ENV_FILE")}"
-  port="${port:-$DEFAULT_HTTP_PORT}"
-  if [ "$port" = "$DEFAULT_HTTP_PORT" ]; then
+  port="${port:-$NGINX_DEFAULT_PORT}"
+  if [ "$port" = "$HTTP_STANDARD_PORT" ]; then
     echo "http://localhost"
   else
     echo "http://localhost:$port"
