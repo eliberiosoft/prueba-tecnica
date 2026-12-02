@@ -222,32 +222,32 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
 **Independent Test**: con `npm run start:dev -w apps/api` y `npm run dev -w apps/web`, recorrer
 quickstart.md §3, §4 y §5 en el navegador.
 
-- [ ] T019 [US2] BFF y sesión: `apps/web/src/lib/session.ts` (opciones de la cookie `session`:
+- [X] T019 [US2] BFF y sesión: `apps/web/src/lib/session.ts` (opciones de la cookie `session`:
   `httpOnly`, `sameSite: 'strict'`, `secure` si `PUBLIC_ORIGIN` es https, `maxAge` según `exp`;
-  lectura del payload con `jose.decodeJwt`), `apps/web/src/lib/origin.ts`,
+  lectura del payload decodificando el JWT sin dependencias; ver research.md §3), `apps/web/src/lib/origin.ts`,
   `apps/web/src/lib/api-server.ts`, `apps/web/src/app/bff/auth/login/route.ts`,
   `apps/web/src/app/bff/auth/logout/route.ts` y `apps/web/src/app/bff/[...path]/route.ts`
   (solo `products` y `categories`; Bearer desde la cookie; 401 de la API borra la cookie; escritura
   con `Origin` distinto → 403). Pruebas de `session`, `origin` y la lista de rutas permitidas.
   Commit: `feat(web): BFF con cookie httpOnly, verificación de Origin y proxy a la API (HU-03)`
-- [ ] T020 [US2] Login y logout: `apps/web/src/proxy.ts` (sin cookie → `/login`; con cookie en
+- [X] T020 [US2] Login y logout: `apps/web/src/proxy.ts` (sin cookie → `/login`; con cookie en
   `/login` → `/products`), `apps/web/src/lib/bff-client.ts` (401 → `/login?expirada=1`),
   `apps/web/src/app/login/page.tsx`, `apps/web/src/components/auth/login-form.tsx`,
   `apps/web/src/components/auth/logout-button.tsx` y `apps/web/src/app/layout.tsx` con el usuario
   y el rol de la sesión.
   Commit: `feat(web): pantalla de login, logout y redirección sin sesión (HU-03)`
-- [ ] T021 [US4] Tabla: `apps/web/src/app/products/page.tsx` (Server Component, página por query),
+- [X] T021 [US4] Tabla: `apps/web/src/app/products/page.tsx` (Server Component, página por query),
   `apps/web/src/components/products/product-table.tsx` (UpcDescription, UpcCode, Categoría,
   SubCategoría, fecha de alta y de modificación) y `pagination.tsx`; botones crear, editar y
   eliminar solo para admin; `apps/web/src/app/page.tsx` redirige a `/products`.
   Commit: `feat(web): tabla paginada de productos según el rol (HU-02, HU-04)`
-- [ ] T022 [US3] Detalle y eliminación: `apps/web/src/app/products/[id]/page.tsx` y
+- [X] T022 [US3] Detalle y eliminación: `apps/web/src/app/products/[id]/page.tsx` y
   `apps/web/src/components/products/product-detail.tsx` (todos los campos; 404 con mensaje claro),
   `apps/web/src/components/products/delete-product-button.tsx` (diálogo de confirmación propio
   con el elemento `<dialog>` nativo, accesible y sin dependencias, en lugar de `window.confirm`; al confirmar, `DELETE` y listado actualizado) usado en la tabla y en el
   detalle.
   Commit: `feat(web): detalle de producto y eliminación con confirmación (HU-02)`
-- [ ] T023 [US8] Formulario: `apps/web/src/components/products/product-form.tsx` (obligatorios
+- [X] T023 [US8] Formulario: `apps/web/src/components/products/product-form.tsx` (obligatorios
   validados antes de enviar; errores 400 junto al campo y 409 en el UPC; confirmación y vuelta al
   listado), `apps/web/src/components/products/category-subcategory-select.tsx` (al cambiar la
   categoría recarga sus subcategorías y limpia la selección), `apps/web/src/app/products/new/page.tsx`
@@ -267,7 +267,7 @@ quickstart.md §3, §4 y §5 en el navegador.
 
 **Independent Test**: en un clon limpio con Docker encendido, quickstart.md §1 y §6.
 
-- [ ] T025 [US7] Salud y contenedor de la API: `apps/api/src/health/health.service.ts`
+- [X] T025 [US7] Salud y contenedor de la API: `apps/api/src/health/health.service.ts`
   (`SELECT 1`), `health.controller.ts` (`GET /health` `@Public()`; 200
   `{ status: 'ok', database: 'ok' }`; 503 `{ status: 'error', database: 'down' }`) y
   `health.module.ts`, con pruebas; `apps/api/Dockerfile` multietapa sobre `node:22-bookworm-slim`
@@ -278,6 +278,7 @@ quickstart.md §3, §4 y §5 en el navegador.
   `.next/standalone`, `.next/static` y `public`, `node apps/web/server.js`, puerto 3001, usuario
   `node`.
   Commit: `build(web): Dockerfile standalone del Front`
+  **Fuera del alcance de esta entrega** (decisión del usuario por tiempo; research.md §12).
 - [ ] T027 [US5] Compose y nginx: en `services/docker-compose.yml` conservar `db` tal cual y
   agregar `api` (build, `DATABASE_URL` hacia `db`, `/data` de solo lectura, puerto 3000,
   healthcheck `/health`), `web` (build, `API_INTERNAL_URL=http://api:3000`, `PUBLIC_ORIGIN`,
@@ -286,7 +287,9 @@ quickstart.md §3, §4 y §5 en el navegador.
   `server_tokens off`, `X-Request-Id $request_id`, `X-Forwarded-*` y las cabeceras de
   research.md §9.
   Commit: `build(services): agregar api, web y nginx al compose con cabeceras de seguridad (HU-E2)`
-- [ ] T028 [US5] `scripts/stack.sh` según contracts/cli.md (bash 3.2, `set -euo pipefail`;
+  **Parcial:** el servicio `api` con healthcheck `/health` se agregó con T025. Los servicios `web` y
+  `nginx` y `services/nginx/nginx.conf` quedan **fuera del alcance de esta entrega** (research.md §12).
+- [X] T028 [US5] `scripts/stack.sh` según contracts/cli.md (bash 3.2, `set -euo pipefail`;
   `up|down|reset|logs|load`; verifica Docker; prepara `.env` y regenera `JWT_SECRET` con
   `openssl rand -hex 32` si está vacío, es el marcador o es igual al de `.env.example`; espera
   servicios sanos; migra; carga; imprime URL, credenciales y resumen) y los atajos `stack:up`,
