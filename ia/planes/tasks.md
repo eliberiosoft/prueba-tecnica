@@ -115,7 +115,7 @@ informa 0 nuevos.
   catálogo → rechazo, solo filas nuevas). Prueba con el CSV real: 102 `LOADED`, 2 `NORMALIZED`,
   5 `WARNING`, 11 `REJECTED`, 5 categorías y 17 subcategorías por prefijo, sin depender del orden.
   Commit: `feat(api): clasificar las filas del archivo completo (HU-01)`
-- [ ] T009 [US1] Servicio de carga transaccional: `apps/api/src/load/load.service.ts` (una
+- [X] T009 [US1] Servicio de carga transaccional: `apps/api/src/load/load.service.ts` (una
   transacción; procesa solo huellas nuevas; inserta categorías, subcategorías, productos con la
   auditoría del CSV y filas de origen; siembra `admin@prueba.local`/`Admin123!` (admin) y
   `manager@prueba.local`/`Manager123!` (manager) solo si no existen),

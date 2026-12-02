@@ -2,9 +2,8 @@ import { parseCsv } from '../csv-reader';
 import { ImportRowStatus } from '../import-row-status.enum';
 import { readOfficialCsv } from '../official-csv.fixture';
 import { deriveCatalogStructure } from './catalog-structure';
-import type { ClassifiedRow } from './classified-row';
+import { type ClassifiedRow, productsOf } from './classified-row';
 import { classifyFile, rejectUpcsInCatalog } from './row-classifier';
-import type { CandidateProduct } from './row-evaluation';
 
 function classifyOfficial(): ClassifiedRow[] {
   return classifyFile(parseCsv(readOfficialCsv()));
@@ -19,10 +18,6 @@ function countByStatus(rows: readonly ClassifiedRow[]): Record<string, number> {
 
 function rowsWithSourceId(rows: readonly ClassifiedRow[], sourceId: string): ClassifiedRow[] {
   return rows.filter((row) => row.sourceId === sourceId);
-}
-
-function productsOf(rows: readonly ClassifiedRow[]): CandidateProduct[] {
-  return rows.flatMap((row) => (row.product ? [row.product] : []));
 }
 
 describe('classifyFile con el CSV oficial', () => {

@@ -10,3 +10,7 @@ export interface ClassifiedRow {
   reasons: string[];
   product: CandidateProduct | null;
 }
+
+export function productsOf(rows: readonly ClassifiedRow[]): CandidateProduct[] {
+  return rows.flatMap((row) => (row.product ? [row.product] : []));
+}
