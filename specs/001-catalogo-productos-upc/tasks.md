@@ -125,7 +125,7 @@ informa 0 nuevos.
   repositorios en memoria: primera carga 5/17/109/11; segunda carga 0 nuevos; producto eliminado o
   editado no se recrea ni se pisa; fallo a mitad → nada se guarda.
   Commit: `feat(api): carga transaccional como siembra idempotente por huella (HU-01)`
-- [ ] T010 [US1] Comando de carga: `apps/api/src/load/load.module.ts` y
+- [X] T010 [US1] Comando de carga: `apps/api/src/load/load.module.ts` y
   `apps/api/src/load/load.main.ts` (`NestFactory.createApplicationContext`, lee `CSV_PATH`,
   imprime el resumen de contracts/cli.md, código 1 si falla); script `load` en
   `apps/api/package.json`. Verificar contra la db de compose: migrar, cargar dos veces y comprobar
