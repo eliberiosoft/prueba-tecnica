@@ -1,0 +1,7 @@
+.env
+node_modules/
+dist/
+.next/
+coverage/
+.DS_Store
+.claude/settings.local.json
