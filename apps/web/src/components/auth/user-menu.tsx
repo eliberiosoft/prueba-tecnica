@@ -1,16 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 import { LogoutButton } from '@/components/auth/logout-button';
 import { UserAvatar } from '@/components/auth/user-avatar';
+import { FOCUS_RING } from '@/components/ui/styles';
 import { displayName } from '@/lib/user-identity';
 import type { SessionUser } from '@/lib/types';
 
 const CLOSE_KEY = 'Escape';
 
-function useDismiss(isOpen: boolean, close: () => void) {
+function useCloseOnOutsidePointer(isOpen: boolean, close: () => void) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -21,42 +29,42 @@ function useDismiss(isOpen: boolean, close: () => void) {
         close();
       }
     }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === CLOSE_KEY) {
-        close();
-        triggerRef.current?.focus();
-      }
-    }
     document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [isOpen, close]);
 
-  return { containerRef, triggerRef };
+  return containerRef;
 }
 
 export function UserMenu({ user }: { user: SessionUser }) {
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
   const close = useCallback(() => setIsOpen(false), []);
-  const { containerRef, triggerRef } = useDismiss(isOpen, close);
+  const containerRef = useCloseOnOutsidePointer(isOpen, close);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
+    const focusMovedOutside =
+      event.relatedTarget !== null && !event.currentTarget.contains(event.relatedTarget);
+    if (focusMovedOutside) {
       close();
     }
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (isOpen && event.key === CLOSE_KEY) {
+      close();
+      triggerRef.current?.focus();
+    }
+  }
+
   return (
-    <div className="relative" ref={containerRef} onBlur={handleBlur}>
+    <div className="relative" ref={containerRef} onBlur={handleBlur} onKeyDown={handleKeyDown}>
       <button
         aria-controls={panelId}
         aria-expanded={isOpen}
         aria-label="Menú de usuario"
-        className="group rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        className={`group rounded-full ${FOCUS_RING}`}
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
@@ -64,9 +72,10 @@ export function UserMenu({ user }: { user: SessionUser }) {
         <UserAvatar username={user.username} />
       </button>
       <div
-        className="absolute right-0 z-20 mt-2 w-64 rounded-md border border-gray-200 bg-white shadow-lg"
+        className="absolute right-0 z-20 mt-2 w-64 rounded-md border border-gray-200 bg-white shadow-lg focus:outline-none"
         hidden={!isOpen}
         id={panelId}
+        tabIndex={-1}
       >
         <div className="border-b border-gray-200 px-4 py-3">
           <p className="flex items-center gap-2 text-sm font-semibold text-gray-900">

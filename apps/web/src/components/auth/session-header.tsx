@@ -13,7 +13,7 @@ export function SessionHeader({ user }: { user: SessionUser }) {
         >
           Catálogo de Productos UPC
         </Link>
-        <UserMenu user={user} />
+        <UserMenu user={{ username: user.username, role: user.role }} />
       </div>
     </header>
   );
