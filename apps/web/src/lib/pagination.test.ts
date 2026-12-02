@@ -1,0 +1,25 @@
+import { countPages, parsePage } from './pagination';
+
+describe('parsePage', () => {
+  it('lee un número de página válido', () => {
+    expect(parsePage('3')).toBe(3);
+  });
+
+  it.each([undefined, '', 'abc', '-2', '0', '1.5'])('usa la primera página con %p', (value) => {
+    expect(parsePage(value)).toBe(1);
+  });
+
+  it('toma el primer valor si la query se repite', () => {
+    expect(parsePage(['4', '7'])).toBe(4);
+  });
+});
+
+describe('countPages', () => {
+  it('redondea hacia arriba', () => {
+    expect(countPages(109, 20)).toBe(6);
+  });
+
+  it('devuelve al menos una página sin productos', () => {
+    expect(countPages(0, 20)).toBe(1);
+  });
+});
