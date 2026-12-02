@@ -99,7 +99,7 @@ informa 0 nuevos.
   (`sha256(raw + "\u0000" + aparición)`). Pruebas: 120 filas del `data/productos.csv` real, la fila
   de 10 columnas se conserva, las dos copias idénticas tienen huellas distintas y estables.
   Commit: `feat(api): leer el CSV con texto crudo y huella por fila (HU-01)`
-- [ ] T007 [P] [US1] Reglas por fila y normalización en `apps/api/src/load/rules/row-rules.ts`,
+- [X] T007 [P] [US1] Reglas por fila y normalización en `apps/api/src/load/rules/row-rules.ts`,
   `apps/api/src/load/rules/normalize.ts`, `apps/api/src/load/rules/upc.ts` (12 dígitos y dígito
   verificador) y `apps/api/src/common/dates/utc-date.ts` (regex
   `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$` y fecha existente; formateo sin milisegundos). Rechazos:
