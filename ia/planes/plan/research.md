@@ -145,16 +145,17 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
   dependencias de producción, `dist/` y `package.json`, usuario `node`. Contexto de build: la raíz
   del repo (lockfile de workspaces).
 - **Web**: `output: 'standalone'` con `outputFileTracingRoot` en la raíz; la imagen copia
-  `.next/standalone`, `.next/static` y `public`, y arranca `apps/web/server.js` en el puerto 3001.
-- **nginx**: `services/nginx/nginx.conf`, escucha en `NGINX_PORT` (por defecto 80, URL
-  `http://localhost`). `/` → `web:3001`; `/api/` → `api:3000/` sin el prefijo. `server_tokens off`;
-  cabeceras `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
-  `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, y una CSP
-  `default-src 'self'` que permite los scripts y estilos en línea que genera Next.js. Pasa
-  `X-Request-Id` y `X-Forwarded-*`.
-- **Puertos 3000 y 3001**: se publican para revisar con Postman o curl. El navegador usa nginx; una
-  escritura hecha desde `http://localhost:3001` falla la verificación de `Origin`, lo que es
-  correcto.
+  `.next/standalone`, `.next/static` y `public`, y arranca `node server.js` desde `apps/web` en el
+  puerto 3001 con el usuario `node`.
+- **nginx**: `services/nginx/nginx.conf` escucha en el 80 del contenedor, publicado en
+  `NGINX_PORT` (por defecto 8088: en macOS el 80 lo ocupa el Apache del sistema; decisión del
+  usuario). `/` → `web:3001`; `/api/` → `api:3000/` sin el prefijo. `server_tokens off`; cabeceras
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y
+  `Referrer-Policy: strict-origin-when-cross-origin`. Pasa `Host` (con el puerto, para que las
+  redirecciones de Next lo conserven), `X-Forwarded-For`, `X-Forwarded-Proto` y `X-Request-Id`. La
+  CSP y `Permissions-Policy` que preveía este plan no se agregaron.
+- **Puertos**: se publica la API (3000) para revisar con Postman o curl; la web no publica el 3001,
+  así que el navegador solo llega por nginx.
 - **Healthchecks**: db con `pg_isready` (entregado), api con `/health`, web con su puerto; nginx
   depende de web y api sanos.
 
@@ -179,7 +180,11 @@ Decisiones de la fase 0. Versiones consultadas en el registro de npm el 2026-12-
 - Si no hay tiempo para nginx y la web en contenedores, `stack.sh up` levanta solo `db`, aplica las
   migraciones y ejecuta la carga, y el README indica cómo correr API y web en local.
 
-## 12. Recorte de alcance de la entrega (2026-12-01)
+## 12. Recorte de alcance de la entrega (2026-12-01, resuelto)
+
+- **Resuelto en la rama `feat/docker-nginx`**: T026 y la parte de nginx de T027 se completaron; el
+  stack entero corre en Docker y el único origen es `http://localhost:8088` (§9). Lo que sigue es el
+  registro del recorte temporal.
 
 - **Decisión del usuario, por tiempo**: T026 (Dockerfile de la web) y la parte de nginx de T027
   (servicios `web` y `nginx` en el compose y `services/nginx/nginx.conf`) quedan fuera de esta

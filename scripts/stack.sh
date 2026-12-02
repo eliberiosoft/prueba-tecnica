@@ -6,31 +6,26 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="$ROOT_DIR/.env"
 ENV_EXAMPLE_FILE="$ROOT_DIR/.env.example"
 COMPOSE_FILE="$ROOT_DIR/services/docker-compose.yml"
-STATE_DIR="$ROOT_DIR/.stack"
-WEB_PID_FILE="$STATE_DIR/web.pid"
-WEB_LOG_FILE="$STATE_DIR/web.log"
 
 JWT_SECRET_PLACEHOLDER="cambiar-por-secreto-aleatorio"
 JWT_SECRET_BYTES=32
-SERVICE_TIMEOUT_SECONDS=180
-WEB_TIMEOUT_SECONDS=90
-WEB_STOP_TIMEOUT_SECONDS=15
+SERVICE_TIMEOUT_SECONDS=300
 POLL_INTERVAL_SECONDS=2
 FAILURE_LOG_LINES=50
 
-API_PORT=3000
-WEB_PORT=3001
-API_URL="http://localhost:$API_PORT"
-WEB_URL="http://localhost:$WEB_PORT"
+SERVICES=(db api web nginx)
+NGINX_DEFAULT_PORT=8088
+HTTP_STANDARD_PORT=80
+API_URL="http://localhost:3000"
 
 usage() {
   cat <<EOF
 Uso: $(basename "$0") <subcomando>
 
-  up      Levanta base de datos, API y web; migra, carga el CSV e imprime la URL
+  up      Construye y levanta base de datos, API, web y nginx; migra, carga el CSV e imprime la URL
   down    Detiene todo y conserva los datos
   reset   Borra los datos y vuelve a levantar todo (conserva el .env)
-  logs    Muestra los logs de la API y la base de datos en seguimiento
+  logs    Muestra los logs de todos los servicios en seguimiento
   load    Ejecuta la carga del CSV e imprime el resumen
 EOF
 }
@@ -113,86 +108,25 @@ run_load() {
   compose exec -T api npm run --silent load
 }
 
-web_pid() {
-  if [ -f "$WEB_PID_FILE" ]; then
-    cat "$WEB_PID_FILE"
+app_url() {
+  local port="${NGINX_PORT:-$(read_env_value NGINX_PORT "$ENV_FILE")}"
+  port="${port:-$NGINX_DEFAULT_PORT}"
+  if [ "$port" = "$HTTP_STANDARD_PORT" ]; then
+    echo "http://localhost"
+  else
+    echo "http://localhost:$port"
   fi
-}
-
-web_is_running() {
-  local pid
-  pid="$(web_pid)"
-  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
-}
-
-port_in_use() {
-  lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-}
-
-stop_web() {
-  if web_is_running; then
-    info "Deteniendo la web"
-    kill -TERM -- "-$(web_pid)" 2>/dev/null || kill -TERM "$(web_pid)" 2>/dev/null || true
-  fi
-  rm -f "$WEB_PID_FILE"
-  local waited=0
-  while port_in_use "$WEB_PORT"; do
-    if [ "$waited" -ge "$WEB_STOP_TIMEOUT_SECONDS" ]; then
-      fail "el puerto $WEB_PORT sigue ocupado por otro proceso; libéralo y vuelve a intentarlo"
-    fi
-    sleep 1
-    waited=$((waited + 1))
-  done
-}
-
-install_dependencies() {
-  if [ ! -d "$ROOT_DIR/node_modules" ]; then
-    info "Instalando dependencias de npm"
-    (cd "$ROOT_DIR" && npm ci)
-  fi
-}
-
-web_environment() {
-  export NODE_ENV=production
-  export API_INTERNAL_URL="$API_URL"
-  export PUBLIC_ORIGIN="$WEB_URL"
-}
-
-build_web() {
-  info "Compilando la web"
-  (cd "$ROOT_DIR" && web_environment && npm run build -w apps/web)
-}
-
-start_web() {
-  info "Arrancando la web en $WEB_URL"
-  mkdir -p "$STATE_DIR"
-  set -m
-  (cd "$ROOT_DIR" && web_environment && exec nohup npm run start -w apps/web) >"$WEB_LOG_FILE" 2>&1 &
-  echo "$!" >"$WEB_PID_FILE"
-  set +m
-}
-
-wait_web() {
-  local waited=0
-  until curl -s -o /dev/null "$WEB_URL"; do
-    if ! web_is_running || [ "$waited" -ge "$WEB_TIMEOUT_SECONDS" ]; then
-      echo "La web no respondió en $WEB_URL. Últimas líneas de $WEB_LOG_FILE:" >&2
-      tail -n "$FAILURE_LOG_LINES" "$WEB_LOG_FILE" >&2
-      exit 1
-    fi
-    sleep 1
-    waited=$((waited + 1))
-  done
 }
 
 print_ready() {
+  local url
+  url="$(app_url)"
   cat <<EOF
 
-Catálogo de Productos UPC listo en $WEB_URL
+Catálogo de Productos UPC listo en $url
   admin@prueba.local   / Admin123!    (admin: consultar, crear, editar y eliminar)
   manager@prueba.local / Manager123!  (manager: solo consultar)
-API directa: $API_URL   Salud: $API_URL/health
-Log de la web: $WEB_LOG_FILE
+Salud: $url/api/health   API directa: $API_URL
 EOF
   printf '%s\n' "$1"
 }
@@ -200,34 +134,29 @@ EOF
 cmd_up() {
   require_docker
   prepare_env
-  info "Levantando base de datos y API"
-  compose up -d --build db api
-  wait_healthy db
-  wait_healthy api
+  info "Construyendo y levantando ${SERVICES[*]}"
+  compose up -d --build "${SERVICES[@]}"
+  local service
+  for service in "${SERVICES[@]}"; do
+    wait_healthy "$service"
+  done
   info "Aplicando migraciones"
   compose exec -T api npm run --silent migration:run
   info "Cargando el CSV"
   local summary
   summary="$(run_load)"
-  install_dependencies
-  stop_web
-  build_web
-  start_web
-  wait_web
   print_ready "$summary"
 }
 
 cmd_down() {
   require_docker
   prepare_env
-  stop_web
   compose down
 }
 
 cmd_reset() {
   require_docker
   prepare_env
-  stop_web
   info "Borrando contenedores y datos"
   compose down -v
   cmd_up
@@ -236,8 +165,7 @@ cmd_reset() {
 cmd_logs() {
   require_docker
   prepare_env
-  echo "Log de la web: $WEB_LOG_FILE"
-  compose logs -f api db
+  compose logs -f "${SERVICES[@]}"
 }
 
 cmd_load() {

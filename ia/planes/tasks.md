@@ -274,12 +274,12 @@ quickstart.md §3, §4 y §5 en el navegador.
   (contexto en la raíz, `npm ci` del workspace, `nest build`, etapa final con dependencias de
   producción y usuario `node`) y `.dockerignore` en la raíz.
   Commit: `feat(health): endpoint /health y Dockerfile de la API (HU-E2)`
-- [ ] T026 [P] [US5] `apps/web/Dockerfile` multietapa: build standalone y etapa final con
+- [X] T026 [P] [US5] `apps/web/Dockerfile` multietapa: build standalone y etapa final con
   `.next/standalone`, `.next/static` y `public`, `node apps/web/server.js`, puerto 3001, usuario
   `node`.
   Commit: `build(web): Dockerfile standalone del Front`
-  **Fuera del alcance de esta entrega** (decisión del usuario por tiempo; research.md §12).
-- [ ] T027 [US5] Compose y nginx: en `services/docker-compose.yml` conservar `db` tal cual y
+  Hecha en la rama `feat/docker-nginx`: el recorte temporal de research.md §12 quedó resuelto.
+- [X] T027 [US5] Compose y nginx: en `services/docker-compose.yml` conservar `db` tal cual y
   agregar `api` (build, `DATABASE_URL` hacia `db`, `/data` de solo lectura, puerto 3000,
   healthcheck `/health`), `web` (build, `API_INTERNAL_URL=http://api:3000`, `PUBLIC_ORIGIN`,
   puerto 3001, healthcheck) y `nginx` (puerto `${NGINX_PORT:-80}`, depende de api y web sanos);
@@ -287,8 +287,8 @@ quickstart.md §3, §4 y §5 en el navegador.
   `server_tokens off`, `X-Request-Id $request_id`, `X-Forwarded-*` y las cabeceras de
   research.md §9.
   Commit: `build(services): agregar api, web y nginx al compose con cabeceras de seguridad (HU-E2)`
-  **Parcial:** el servicio `api` con healthcheck `/health` se agregó con T025. Los servicios `web` y
-  `nginx` y `services/nginx/nginx.conf` quedan **fuera del alcance de esta entrega** (research.md §12).
+  Hecha: el servicio `api` llegó con T025, y `web`, `nginx` y `services/nginx/nginx.conf` en la rama
+  `feat/docker-nginx`. El puerto por defecto de nginx es 8088 (research.md §9).
 - [X] T028 [US5] `scripts/stack.sh` según contracts/cli.md (bash 3.2, `set -euo pipefail`;
   `up|down|reset|logs|load`; verifica Docker; prepara `.env` y regenera `JWT_SECRET` con
   `openssl rand -hex 32` si está vacío, es el marcador o es igual al de `.env.example`; espera
