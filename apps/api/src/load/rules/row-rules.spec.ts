@@ -1,5 +1,5 @@
 import { officialFieldsById } from '../official-csv.fixture';
-import { categoryOfSubCategory, evaluateRow } from './row-rules';
+import { evaluateRow } from './row-rules';
 
 function evaluateOfficial(sourceId: string): ReturnType<typeof evaluateRow> {
   return evaluateRow(officialFieldsById(sourceId));
@@ -103,11 +103,5 @@ describe('evaluateRow', () => {
       ]);
       expect(evaluation.product).toMatchObject({ categoryCode: 'LAC', subCategoryCode: 'LAC-YOG' });
     });
-  });
-});
-
-describe('categoryOfSubCategory', () => {
-  it('deduce la categoría del prefijo del código', () => {
-    expect(categoryOfSubCategory('LAC-LEC')).toBe('LAC');
   });
 });

@@ -47,12 +47,11 @@ class TypeOrmLoadTransaction implements LoadTransaction {
     return new Set(products.map((product) => product.upcCode));
   }
 
-  async insertMissingCategories(categoryCodes: readonly string[]): Promise<number> {
-    if (categoryCodes.length === 0) {
+  async insertMissingCategories(categories: CatalogStructure['categories']): Promise<number> {
+    if (categories.length === 0) {
       return 0;
     }
-    const values = categoryCodes.map((code) => ({ code, name: code }));
-    return insertedRowCount(await this.insertIgnoringExisting(Category, values));
+    return insertedRowCount(await this.insertIgnoringExisting(Category, categories));
   }
 
   async insertMissingSubCategories(

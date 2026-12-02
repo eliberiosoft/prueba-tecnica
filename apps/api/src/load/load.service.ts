@@ -22,7 +22,7 @@ export class LoadService {
       const newRows = await this.checkNewRows(transaction, classified);
       const products = productsOf(newRows);
       const structure = deriveCatalogStructure(products);
-      const insertedCategories = await transaction.insertMissingCategories(structure.categoryCodes);
+      const insertedCategories = await transaction.insertMissingCategories(structure.categories);
       const insertedSubCategories = await transaction.insertMissingSubCategories(
         structure.subCategories,
       );

@@ -45,10 +45,6 @@ export function evaluateRow(fields: readonly string[]): RowEvaluation {
   };
 }
 
-export function categoryOfSubCategory(subCategoryCode: string): string {
-  return subCategoryCode.split(SUBCATEGORY_SEPARATOR)[0];
-}
-
 function toRowValues(fields: readonly string[]): RowValues {
   const [
     sourceId,

@@ -87,9 +87,9 @@ class InMemoryLoadTransaction implements LoadTransaction {
     return Promise.resolve(new Set(upcCodes.filter((code) => existing.has(code))));
   }
 
-  insertMissingCategories(categoryCodes: readonly string[]): Promise<number> {
-    const missing = categoryCodes.filter((code) => !this.state.categories.has(code));
-    missing.forEach((code) => this.state.categories.add(code));
+  insertMissingCategories(categories: CatalogStructure['categories']): Promise<number> {
+    const missing = categories.filter(({ code }) => !this.state.categories.has(code));
+    missing.forEach(({ code }) => this.state.categories.add(code));
     return Promise.resolve(missing.length);
   }
 

@@ -43,7 +43,14 @@ describe('classifyFile con el CSV oficial', () => {
   it('deduce 5 categorías y 17 subcategorías por el prefijo', () => {
     const structure = deriveCatalogStructure(productsOf(rows));
 
-    expect(structure.categoryCodes).toEqual(['BEB', 'LAC', 'LIM', 'PAN', 'SNK']);
+    expect(structure.categories.map((category) => category.code)).toEqual([
+      'BEB',
+      'LAC',
+      'LIM',
+      'PAN',
+      'SNK',
+    ]);
+    expect(structure.categories[0]).toEqual({ code: 'BEB', name: 'BEB' });
     expect(structure.subCategories).toHaveLength(17);
     expect(structure.subCategories).toContainEqual({ code: 'LAC-LEC', categoryCode: 'LAC' });
   });

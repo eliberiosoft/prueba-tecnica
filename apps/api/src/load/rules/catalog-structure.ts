@@ -1,17 +1,20 @@
 import type { CandidateProduct } from './row-evaluation';
-import { categoryOfSubCategory } from './row-rules';
 
 export interface CatalogStructure {
-  categoryCodes: string[];
+  categories: { code: string; name: string }[];
   subCategories: { code: string; categoryCode: string }[];
 }
 
 export function deriveCatalogStructure(products: readonly CandidateProduct[]): CatalogStructure {
-  const subCategoryCodes = [...new Set(products.map((product) => product.subCategoryCode))].sort();
-  const subCategories = subCategoryCodes.map((code) => ({
-    code,
-    categoryCode: categoryOfSubCategory(code),
-  }));
-  const categoryCodes = [...new Set(subCategories.map((sub) => sub.categoryCode))].sort();
-  return { categoryCodes, subCategories };
+  const categoryBySubCategory = new Map(
+    products.map((product) => [product.subCategoryCode, product.categoryCode]),
+  );
+  const subCategories = [...categoryBySubCategory]
+    .map(([code, categoryCode]) => ({ code, categoryCode }))
+    .sort((left, right) => left.code.localeCompare(right.code));
+  const categoryCodes = [...new Set(categoryBySubCategory.values())].sort();
+  return {
+    categories: categoryCodes.map((code) => ({ code, name: code })),
+    subCategories,
+  };
 }
