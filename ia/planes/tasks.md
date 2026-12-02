@@ -152,7 +152,7 @@ erróneas devuelven el mismo 401; sin token, 401; manager escribiendo, 403.
   (`POST /auth/login`). Pruebas: login correcto, usuario inexistente y contraseña errónea con el
   mismo 401, token HS256 que expira en 1 h.
   Commit: `feat(auth): login por POST con JWT HS256 de una hora (HU-03)`
-- [ ] T012 [US2] Guards globales: `apps/api/src/auth/jwt-auth.guard.ts` (Bearer; verifica con
+- [X] T012 [US2] Guards globales: `apps/api/src/auth/jwt-auth.guard.ts` (Bearer; verifica con
   `algorithms: ['HS256']`; respeta `@Public()`), `apps/api/src/auth/roles.guard.ts`,
   `apps/api/src/auth/decorators/public.decorator.ts`, `roles.decorator.ts` y
   `current-user.decorator.ts`, registrados como `APP_GUARD`. Pruebas: sin token, token mal firmado,
