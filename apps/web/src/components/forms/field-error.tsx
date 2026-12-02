@@ -7,7 +7,7 @@ export function FieldError({ fieldId, message }: { fieldId: string; message?: st
     return null;
   }
   return (
-    <p className="field-error" id={fieldErrorId(fieldId)} role="alert">
+    <p className="text-sm text-red-700" id={fieldErrorId(fieldId)} role="alert">
       {message}
     </p>
   );

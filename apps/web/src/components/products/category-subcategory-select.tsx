@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from 'react';
 import { FieldError, fieldErrorId } from '@/components/forms/field-error';
+import { FIELD_CONTROL, FIELD_LABEL, FIELD_STACK } from '@/components/ui/styles';
 import { fetchSubcategories } from '@/lib/bff-client';
 import type { Category, FieldErrors, Subcategory } from '@/lib/types';
 
@@ -58,10 +59,13 @@ export function CategorySubcategorySelect({
 
   return (
     <>
-      <div className="field">
-        <label htmlFor={CATEGORY_ID}>Categoría</label>
+      <div className={FIELD_STACK}>
+        <label htmlFor={CATEGORY_ID} className={FIELD_LABEL}>
+          Categoría
+        </label>
         <select
           id={CATEGORY_ID}
+          className={FIELD_CONTROL}
           value={categoryCode}
           onChange={handleCategoryChange}
           required
@@ -77,10 +81,13 @@ export function CategorySubcategorySelect({
         </select>
         <FieldError fieldId={CATEGORY_ID} message={errors.categoryCode} />
       </div>
-      <div className="field">
-        <label htmlFor={SUBCATEGORY_ID}>SubCategoría</label>
+      <div className={FIELD_STACK}>
+        <label htmlFor={SUBCATEGORY_ID} className={FIELD_LABEL}>
+          SubCategoría
+        </label>
         <select
           id={SUBCATEGORY_ID}
+          className={FIELD_CONTROL}
           value={subCategoryCode}
           onChange={(event) => onSubcategoryChange(event.target.value)}
           disabled={!categoryCode || loading}

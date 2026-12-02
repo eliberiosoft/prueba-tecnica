@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FieldError, fieldErrorId } from '@/components/forms/field-error';
 import { CategorySubcategorySelect } from '@/components/products/category-subcategory-select';
+import { ALERT, BUTTON, FIELD_CONTROL, FIELD_LABEL, FIELD_STACK } from '@/components/ui/styles';
 import { createProduct, updateProduct, type BffResult } from '@/lib/bff-client';
 import { HTTP_STATUS } from '@/lib/http';
 import { ROUTES } from '@/lib/paths';
@@ -85,11 +86,18 @@ export function ProductForm({
   }
 
   return (
-    <form className="form" onSubmit={handleSubmit} noValidate>
-      <div className="field">
-        <label htmlFor={UPC_ID}>UpcCode</label>
+    <form
+      className="grid max-w-2xl gap-5 rounded-lg border border-gray-200 bg-white p-6 shadow-xs"
+      onSubmit={handleSubmit}
+      noValidate
+    >
+      <div className={FIELD_STACK}>
+        <label htmlFor={UPC_ID} className={FIELD_LABEL}>
+          UpcCode
+        </label>
         <input
           id={UPC_ID}
+          className={`${FIELD_CONTROL} font-mono`}
           value={values.upcCode}
           onChange={(event) => updateField('upcCode', event.target.value)}
           inputMode="numeric"
@@ -98,13 +106,16 @@ export function ProductForm({
           aria-invalid={Boolean(errors.upcCode)}
           aria-describedby={errors.upcCode ? fieldErrorId(UPC_ID) : undefined}
         />
-        <span className="field-hint">12 dígitos.</span>
+        <span className="text-sm text-gray-600">12 dígitos.</span>
         <FieldError fieldId={UPC_ID} message={errors.upcCode} />
       </div>
-      <div className="field">
-        <label htmlFor={DESCRIPTION_ID}>UpcDescription (opcional)</label>
+      <div className={FIELD_STACK}>
+        <label htmlFor={DESCRIPTION_ID} className={FIELD_LABEL}>
+          UpcDescription (opcional)
+        </label>
         <input
           id={DESCRIPTION_ID}
+          className={FIELD_CONTROL}
           value={values.upcDescription}
           onChange={(event) => updateField('upcDescription', event.target.value)}
           maxLength={DESCRIPTION_MAX_LENGTH}
@@ -123,15 +134,15 @@ export function ProductForm({
         onSubcategoryChange={(code) => updateField('subCategoryCode', code)}
       />
       {formError && (
-        <p className="alert alert-error" role="alert">
+        <p className={ALERT.error} role="alert">
           {formError}
         </p>
       )}
-      <div className="actions">
-        <button className="button button-primary" type="submit" disabled={submitting}>
+      <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-5">
+        <button className={BUTTON.primary} type="submit" disabled={submitting}>
           {submitting ? 'Guardando…' : 'Guardar'}
         </button>
-        <Link className="button" href={ROUTES.products}>
+        <Link className={BUTTON.secondary} href={ROUTES.products}>
           Cancelar
         </Link>
       </div>

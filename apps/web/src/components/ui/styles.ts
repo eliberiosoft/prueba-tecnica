@@ -22,6 +22,8 @@ export const ACTION_LINK = {
   danger: `${ACTION_LINK_BASE} cursor-pointer text-red-700 hover:text-red-900`,
 } as const;
 
+export const FIELD_STACK = 'grid gap-1';
+
 export const FIELD_LABEL = 'block text-sm font-medium text-gray-900';
 
 export const CONTROL_BASE =
