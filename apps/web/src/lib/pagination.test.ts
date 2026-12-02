@@ -1,4 +1,4 @@
-import { countPages, pageRange, parsePage } from './pagination';
+import { countPages, MAX_PAGE, pageRange, parsePage } from './pagination';
 
 describe('parsePage', () => {
   it('lee un número de página válido', () => {
@@ -11,6 +11,11 @@ describe('parsePage', () => {
 
   it('toma el primer valor si la query se repite', () => {
     expect(parsePage(['4', '7'])).toBe(4);
+  });
+
+  it('limita una página enorme al máximo que acepta la API', () => {
+    expect(parsePage('99999999999999999999')).toBe(MAX_PAGE);
+    expect(parsePage(String(MAX_PAGE))).toBe(MAX_PAGE);
   });
 });
 

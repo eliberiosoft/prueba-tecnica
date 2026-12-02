@@ -1,5 +1,7 @@
 export const FIRST_PAGE = 1;
 const DECIMAL_RADIX = 10;
+const API_MAX_PAGE_SIZE = 100;
+export const MAX_PAGE = Math.floor(Number.MAX_SAFE_INTEGER / API_MAX_PAGE_SIZE);
 
 export interface PageRange {
   first: number;
@@ -9,7 +11,7 @@ export interface PageRange {
 export function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
   const page = raw && /^\d+$/.test(raw) ? Number.parseInt(raw, DECIMAL_RADIX) : FIRST_PAGE;
-  return Math.max(FIRST_PAGE, page);
+  return Math.min(MAX_PAGE, Math.max(FIRST_PAGE, page));
 }
 
 export function countPages(total: number, pageSize: number): number {
